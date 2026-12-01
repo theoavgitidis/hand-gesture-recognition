@@ -116,6 +116,12 @@ Die Verbesserung der Gesamt-Accuracy beginnt mit dem Klassifikationskopf bei ein
 2. Einen Fine-Tuning-Lauf vom ausgewählten Checkpoint starten. Die letzten ein bis zwei MobileNet-Blöcke mit kleiner Lernrate trainieren und dabei Trainingsdaten, Ausschnitte und Validierung unverändert verwenden. Den neuen Checkpoint mit der Ausgangsversion vergleichen. Die Erkennung von 3 wird bei der Auswahl berücksichtigt.
 3. Beide Modelle vor der Abgabe auf einer neuen Webcam-Serie prüfen, idealerweise mit einer weiteren Person. Für einen unabhängigen Bildvergleich bisher ungenutzte HaGRID-Personen zurückhalten. Im Paper den Webcam-Vergleich und die bisherigen HaGRID-Ergebnisse mit ihren jeweiligen Prüfbedingungen berichten.
 
+### Mögliche Erweiterung auf beliebige Fingerkombinationen
+
+Ein separater MediaPipe-Prototyp prüft die fünf Finger anhand von 21 Handpunkten und summiert die ausgestreckten Finger. Für die Zählaufgabe entspricht eine erkannte geschlossene Faust der 0 und Daumen-hoch der 1. Ein Bild ohne erkannte Hand erhält einen eigenen Zustand. Die bisherigen HaGRID-Gesten bleiben als Referenz für die ursprüngliche Aufgabe erhalten.
+
+In einer lokalen Sichtprobe erkannte der Prototyp unter anderem den Daumen allein, Zeige- und kleinen Finger gemeinsam sowie zwei verschiedene Dreierkombinationen. Bei der OK-Pose zählte die einfache Regel den Daumen teilweise mit. Eine systematische Prüfung aller Fingerkombinationen und ein Kameraexperiment stehen aus. [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)
+
 ## Vorschlag für das vierseitige Paper
 
 | Ungefähres Seitenbudget | Inhalt |

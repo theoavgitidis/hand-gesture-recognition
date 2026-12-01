@@ -38,6 +38,8 @@ Auf Bitte des Nutzers schnitt Codex 20 Sekunden aus einer lokalen Bildschirmaufn
 Nach der Freigabe „continue with that“ erzeugte Codex einen Trainingszusatzindex mit 2.062 HaGRID-Beispielen, implementierte den Sampler mit festen Klassenquoten und führte einen kontrollierten Vergleich auf MPS aus. Codex reproduzierte den Zusatzindex bytegenau, prüfte die Splits und identische Modellinitialisierung und dokumentierte die Gesamtverbesserung sowie die Verschlechterung bei 3. [Vergleich mit mehr Trainingsdaten](ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
 
 Nach dem Bericht des Nutzers, dass das Modell mit allen Zusatzdaten die 3 im Live-Versuch nicht erkannte, dokumentierte Codex die Beobachtung, sichtete je 16 ursprüngliche und zusätzliche Dreierbeispiele und führte einen kontrollierten Lauf ohne neue Dreierbeispiele durch. Codex verglich die dafür erhaltenen Checkpoints auf normalen und veränderten Validierungsausschnitten. [Gegenversuch](ergebnisse.md#zusatzdaten-ohne-neue-dreierbeispiele)
+
+Auf die Frage nach beliebigen Fingerkombinationen erprobte Codex separat MediaPipe Hand Landmarker und geometrische Regeln auf einer kleinen Auswahl vorhandener HaGRID-Bilder. Die Beispielbilder dienten auch zum Einstellen der Regeln. Der Versuch wurde als Machbarkeitsprüfung dokumentiert. [Projektplan](planung.md#m%C3%B6gliche-erweiterung-auf-beliebige-fingerkombinationen)
 ## Fortführung
 
 Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.

@@ -1,12 +1,14 @@
 # Projektplan
 
-Stand: 01.12.2026. Phase: **Prototyp ausgewertet, Gesamt-Accuracy vor dem Fine-Tuning untersucht, Paper offen**.
+Stand: 01.12.2026. Phase: **MobileNet-Vergleich ausgewertet, MediaPipe-Zählmodus umgesetzt, Paper offen**.
 Bestätigte Festlegungen stehen in [entscheidungen.md](entscheidungen.md).
 Alle nachfolgend ausdrücklich als Vorschlag gekennzeichneten Punkte sind noch offen.
 
 ## Ziel und Grenzen
 
-Erkennung von sechs festen statischen HaGRID-Posen einer Hand und einer Auffangklasse.
+Der aktuelle MediaPipe-Modus zählt 0–5 ausgestreckte Finger einer Hand bei beliebiger Fingerkombination. Ein eigener Zustand kennzeichnet ein Bild ohne erkannte Hand.
+
+Die ursprüngliche Vergleichsaufgabe erkennt sechs feste statische HaGRID-Posen einer Hand und eine Auffangklasse.
 Die Anzeigen Faust/0 und 1–5 bezeichnen die jeweiligen Zielgesten. Andere Fingerkombinationen derselben Fingerzahl werden nicht automatisch gleichgesetzt.
 Die [Gestenübersicht](gesten.md) enthält für jede Klasse ein unverändertes HaGRID-Originalbild als Referenz.
 Skalierung, Position und Beleuchtung dürfen variieren; die gewählte Handpose bleibt das Klassenziel.
@@ -110,17 +112,15 @@ Der ursprüngliche Budgetrahmen umfasst insgesamt 5 Stunden aktive Planung/Umset
 Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS; einschließlich separatem Kurzlauf etwa 118 Sekunden. Diese Laufzeiten ersetzen keine Erfassung der aktiven Projektarbeit. Die Obergrenze zusätzlicher Trainingszeit bleibt 16 Stunden.
 Die Verbesserung der Gesamt-Accuracy beginnt mit dem Klassifikationskopf bei eingefrorenem MobileNet. Fine-Tuning ist der darauffolgende Versuch. Trainingszeiten und Validierungsergebnisse stehen im [Ergebnisbericht](ergebnisse.md). Für das Paper bleibt das ursprüngliche Schreibbudget eingeplant.
 
-## Vorschlag für die nächsten technischen Schritte
+## Vorschlag für weitere MobileNet-Versuche
 
 1. `camera-position-30` und `camera-position-expanded-without-extra-three-30` auf denselben gelabelten Webcam-Versuchen vergleichen. Zehn unabhängig angesetzte Versuche pro Klasse ergeben 70 gemeinsame Testmomente. Die Klasse `no_gesture` enthält leere Ausschnitte und andere Handhaltungen. Pro Versuch wird ein festgelegter Zeitpunkt nach Beginn der Pose ausgewertet. Für die Modellauswahl Gesamt-Accuracy, Recall von 3 und die Anzahl der Verwechslungen 4 → 5 berücksichtigen.
 2. Einen Fine-Tuning-Lauf vom ausgewählten Checkpoint starten. Die letzten ein bis zwei MobileNet-Blöcke mit kleiner Lernrate trainieren und dabei Trainingsdaten, Ausschnitte und Validierung unverändert verwenden. Den neuen Checkpoint mit der Ausgangsversion vergleichen. Die Erkennung von 3 wird bei der Auswahl berücksichtigt.
 3. Beide Modelle vor der Abgabe auf einer neuen Webcam-Serie prüfen, idealerweise mit einer weiteren Person. Für einen unabhängigen Bildvergleich bisher ungenutzte HaGRID-Personen zurückhalten. Im Paper den Webcam-Vergleich und die bisherigen HaGRID-Ergebnisse mit ihren jeweiligen Prüfbedingungen berichten.
 
-### Mögliche Erweiterung auf beliebige Fingerkombinationen
+## Finger zählen mit MediaPipe
 
-Ein separater MediaPipe-Prototyp prüft die fünf Finger anhand von 21 Handpunkten und summiert die ausgestreckten Finger. Für die Zählaufgabe entspricht eine erkannte geschlossene Faust der 0 und Daumen-hoch der 1. Ein Bild ohne erkannte Hand erhält einen eigenen Zustand. Die bisherigen HaGRID-Gesten bleiben als Referenz für die ursprüngliche Aufgabe erhalten.
-
-In einer lokalen Sichtprobe erkannte der Prototyp unter anderem den Daumen allein, Zeige- und kleinen Finger gemeinsam sowie zwei verschiedene Dreierkombinationen. Bei der OK-Pose zählte die einfache Regel den Daumen teilweise mit. Eine systematische Prüfung aller Fingerkombinationen und ein Kameraexperiment stehen aus. [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)
+Der MediaPipe-Modus prüft die fünf Finger anhand von 21 Handpunkten und summiert die ausgestreckten Finger. Für die Zählaufgabe entspricht eine erkannte geschlossene Faust der 0 und Daumen-hoch der 1. Ein geführter Kameraversuch prüft die Zahlen und die genaue Fingerkombination getrennt. Für jede Kombination wird eine Pose vorgegeben. Ein leeres Kamerabild ist zum Abschluss vorgesehen. In der Wiederholung waren 28 von 31 erfassten Fingerkombinationen korrekt. Eine Kombination wurde übersprungen und das leere Bild wurde in dieser Sitzung nicht erfasst. [Ergebnisse](ergebnisse.md#fingerzählen-mit-mediapipe)
 
 ## Vorschlag für das vierseitige Paper
 

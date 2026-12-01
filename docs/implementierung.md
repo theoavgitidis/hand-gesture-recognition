@@ -2,6 +2,14 @@
 
 Stand: 01.12.2026. **Erster Prototyp implementiert und praktisch geprüft.** Die Umsetzung wurde vom Nutzer auf Grundlage des vorangehenden Entwurfs freigegeben.
 
+## Finger zählen mit MediaPipe
+
+Der [Zählmodus](../gesture/finger_count.py) verarbeitet Einzelbilder und Webcam-Videos mit dem MediaPipe Hand Landmarker. Er erkennt bis zu zwei Hände und zählt bei genau einer Hand. Der Detektor gibt 21 Punkte in 3D aus. Die Regeln setzen den Ursprung auf das Handgelenk und verwenden die Handbreite als Maßstab. Bei den vier langen Fingern prüfen sie Gelenkwinkel und die Entfernung der Spitze vom Handgelenk. Beim Daumen prüfen sie Winkel und Position seitlich der Handfläche. Nahe Daumen- und Zeigefingerspitzen bei gebeugtem Zeigefinger werden zusätzlich in 2D als Pinzettengriff erkannt.
+
+Die Ausgabe enthält die erkannten ausgestreckten Finger und ihre Anzahl. Null erkannte Hände und ungültige Handpunkte haben eigene Zustände. Ein Detektionsfehler bei einer vorgegebenen Pose zählt im geführten Test als Fehler. Der [Versuchsmodus](../gesture/count_trials.py) bietet 32 Kombinationen und ein leeres Bild an. Pro Kombination wird ein Bildmoment eine Sekunde nach dem Tastendruck ausgewertet. Während der Aufnahme werden die vorhergesagte Anzahl und die Zuordnung der Finger ausgeblendet. Schwer auszuführende Posen können übersprungen werden. Das lokale Ergebnis enthält die erwarteten und vorhergesagten Finger sowie getrennte Zählungen für die richtige Anzahl und die exakte Kombination. Es speichert keine Kamerabilder.
+
+Der getrennte Python-Umgebungsaufbau steht in der [README](../README.md#finger-z%C3%A4hlen-mit-mediapipe). Getestet wurden Python 3.13 sowie MediaPipe 1.2.3 auf dem Apple M3. Das Modell `hand_landmarker.task` verwendet die gepinnte FP16-Version 1 und wird per SHA-256 geprüft. [Offizielle Modelldokumentation](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)
+
 ## Architektur
 
 Eine lokale Python-Anwendung erkennt die [sechs festen HaGRID-Gesten](gesten.md) und no_gesture. Ein Handausschnitt durchläuft RGB-Konvertierung, quadratische Auffüllung mit neutralem Rand, bilineare Skalierung auf 224 × 224 und ImageNet-Normalisierung.

@@ -3,6 +3,7 @@
 
 # Python
 .venv/
+.venv-finger-count/
 venv/
 __pycache__/
 *.py[cod]

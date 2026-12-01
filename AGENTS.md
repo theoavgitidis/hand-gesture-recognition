@@ -8,8 +8,8 @@
 - Dokumentiere bestätigte Entscheidungen und ihre Begründung zeitnah.
 - Trenne bestätigte Festlegungen, Vorschläge und offene Fragen. Behaupte keine Zustimmung zu Vorschlägen.
 - Berücksichtige insgesamt 8 Stunden aktive Arbeit, höchstens 16 Stunden zusätzliche Trainingslaufzeit und ein Paper mit maximal vier Seiten.
-- Ziel ist die Erkennung fester HaGRID-Gesten: fist, one, peace, three, four und palm, ergänzt um no_gesture. Die Posen sind in docs/gesten.md mit Originalbildern definiert.
-- Die Zahlen 0–5 sind Anzeigenamen für diese festen Posen. Beliebige Fingerkombinationen zu zählen ist kein aktuelles Projektziel; Daumen-hoch ist ein Negativbeispiel.
+- Der aktuelle MediaPipe-Versuch zählt 0–5 ausgestreckte Finger einer Hand für beliebige Kombinationen. Ein Daumen allein zählt als 1. Keine erkannte Hand erhält einen eigenen Zustand.
+- Der bisherige MobileNet-Vergleich erkennt feste HaGRID-Gesten: fist, one, peace, three, four und palm, ergänzt um no_gesture. Seine Klassen und Bewertungsdaten bleiben Grundlage der vorhandenen Ergebnisse. Die ursprünglichen Posen sind in docs/gesten.md definiert.
 - Die Implementierung wurde vom Nutzer freigegeben. Der erste Prototyp, beide Trainingsvarianten und die Auswertung sind umgesetzt; das Paper ist noch offen.
 - Der finale Test wurde bereits ausgewertet. Neue Modelländerungen als explorative Weiterentwicklung kennzeichnen oder zusätzlich unabhängig prüfen; vorhandene Ergebnisnachweise erhalten.
 
@@ -27,6 +27,6 @@
 - Pflege docs/ki-nutzung.md für tatsächlich geleistete KI-Unterstützung; das Protokoll ersetzt nicht die vorgeschriebene Erklärung.
 - Keine erfundenen Ergebnisse, Trainingsläufe, Quellen, Modellversionen oder Prüfungen.
 - Halte Datenquelle, Klassenmapping, Splits, Vorverarbeitung, Konfigurationen und gemessene Ergebnisse aktuell und nachvollziehbar.
-- Beachte docs/datenbewertung.md: Die sechs positiven HaGRID-Labels werden direkt übernommen. Die Auffangklasse muss passende andere Handhaltungen und Bilder ohne Hand enthalten.
+- Für den MobileNet-Vergleich werden die sechs positiven HaGRID-Labels direkt übernommen. Seine Auffangklasse umfasst andere Handhaltungen und Bilder ohne Hand. Für den MediaPipe-Versuch sind die einzelnen ausgestreckten Finger maßgeblich.
 - Verhindere Überschneidungen von Personen und Aufnahmeserien zwischen Training, Validierung und Test.
 - Versioniere keine vollständigen Datensätze, eigenen Kameraaufnahmeserien, Modellgewichte oder Zugangsdaten als gewöhnliche Git-Dateien. Kleine gewünschte Dokumentations- und Datenbeispiele mit Quellen sowie Auswertungstabellen und Abbildungen dürfen ins Repository.

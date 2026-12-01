@@ -1,6 +1,6 @@
 # Festgelegte Gesten mit HaGRID-Beispielen
 
-Stand: 01.12.2026. Diese sieben Klassen bilden die aktuelle Projektaufgabe.
+Stand: 01.12.2026. Diese sieben Klassen gelten für den ursprünglichen MobileNet-Vergleich. Im MediaPipe-Zählmodus sind beliebige Fingerkombinationen möglich und Daumen-hoch zählt als 1.
 Die Anzeigen 0–5 bezeichnen die jeweils gezeigte feste Pose. Die Hand darf ihre Position und Größe ändern; andere Fingerkombinationen derselben Anzahl werden nicht automatisch gleichgesetzt.
 
 | Anzeige / Projektklasse | HaGRID-Label und Pose | Unverändertes Originalbild |
@@ -14,7 +14,7 @@ Die Anzeigen 0–5 bezeichnen die jeweils gezeigte feste Pose. Die Hand darf ihr
 | **Keine Zielgeste** · no_gesture | Beispiel aus HaGRID like: Daumen hoch. Diese andere Pose ordnen wir unserer Auffangklasse zu. | <img src="assets/hagrid/no_gesture.jpg" alt="HaGRID like: Daumen hoch als Negativbeispiel unserer Klasse no_gesture" width="240"> |
 
 Die letzte Zeile ist ausdrücklich ein Negativbeispiel für unser Projekt: Das ursprüngliche HaGRID-Label lautet like, nicht no_gesture.
-Unsere Auffangklasse umfasst außerdem Bilder ohne Hand; dafür wird noch geeignetes Bildmaterial ergänzt.
+Die Auffangklasse des MobileNet-Vergleichs umfasst außerdem Hintergrundausschnitte ohne Hand.
 Ähnliche Varianten der Zielposen müssen bei der Auswahl der Trainingsdaten konsistent behandelt werden.
 
 ## Herkunft und Verwendung

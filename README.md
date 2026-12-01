@@ -1,6 +1,28 @@
 # hand-gesture-recognition
 
-Lokaler Prototyp zur Erkennung fester statischer HaGRID-Gesten. Implementiert sind Datenaufbereitung, Klassifikatortraining, Auswertung sowie Einzelbild- und Kameramodus.
+Lokaler Prototyp zur Erkennung fester statischer HaGRID-Gesten mit MobileNet sowie ein MediaPipe-Modus, der ausgestreckte Finger beliebiger Kombinationen zählt.
+
+## Finger zählen mit MediaPipe
+
+Eine sichtbare geschlossene Faust ergibt **0**. Die Zahlen **1–5** geben die Anzahl der ausgestreckten Finger an, zum Beispiel Daumen-hoch als **1**. Keine erkannte Hand wird als `no hand` angezeigt.
+
+```sh
+python3.13 -m venv .venv-finger-count
+.venv-finger-count/bin/python -m pip install -r requirements-finger-count.txt
+.venv-finger-count/bin/python -m gesture.finger_count --camera 0
+```
+
+Der Hand Landmarker wird beim ersten Start aus der gepinnten Quelle geladen. Der Modus markiert die Handpunkte und zeigt die erkannten ausgestreckten Finger. Eine beliebige Bilddatei lässt sich über `--image PFAD_ZUM_BILD` prüfen.
+
+Der geführte Kameratest fordert alle 32 Kombinationen und danach ein leeres Kamerabild an:
+
+```sh
+.venv-finger-count/bin/python -m gesture.finger_count --camera 0 --benchmark runs/finger-count-trial.json
+```
+
+Nur die genannten Finger ausstrecken, die **Leertaste** kurz drücken und die Pose bis zur nächsten Aufforderung halten. Der Test erfasst die Vorhersage nach einer Sekunde und blendet sie währenddessen aus. **s** überspringt eine Pose, **q** beendet den Versuch. Ergebnisse werden nach jeder Eingabe lokal als JSON geschrieben. Die Datei enthält erwartete und erkannte Finger, keine Bilder. Für eine neue Sitzung einen anderen Dateinamen wählen. [Erste Ergebnisse](docs/ergebnisse.md#fingerzählen-mit-mediapipe)
+
+## MobileNet für feste HaGRID-Gesten
 
 Die sieben Klassen sind `fist`, `one`, `peace`, `three`, `four`, `palm` und `no_gesture`. Die Zahlen 0–5 bezeichnen die festen Posen in der **[Gestenübersicht mit Originalbildern](docs/gesten.md)**. Andere Fingerkombinationen werden nicht automatisch gleichgesetzt; Daumen-hoch ist ein Negativbeispiel.
 

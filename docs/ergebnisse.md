@@ -1,8 +1,31 @@
 # Ergebnisse der Gestenerkennung
 
-Stand: 01.12.2026. Die erste Runde vergleicht Baseline und Augmentation mit einem Seed, identischer Personenaufteilung und Kopfinitialisierung. Die Testdaten wurden nach Abschluss beider Haupttrainingsläufe ausgewertet.
+## Fingerzählen mit MediaPipe
+
+In einer lokalen Sichtprobe erkannte der Zählmodus unter anderem Daumen-hoch als 1, Zeige- und kleinen Finger als 2 und zwei unterschiedliche Dreierkombinationen. Zwei erkannte OK-Posen ergaben nach Ergänzung der Pinzettengriffregel 3. Bei je einem seitlichen `call`-Beispiel und einem `ok`-Beispiel verfehlte der Detektor die Hand. Die Sichtprobe diente auch zur Entwicklung der Regeln und ist keine unabhängige Auswertung.
+
+### Geführter Kameraversuch
+
+Am 01.12.2026 wurde auf einem Mac je ein Kameramoment pro ausführbarer Pose ausgewertet. Ein erster Durchlauf wurde verworfen, weil Tastendrücke laut Nutzer teilweise nur zum Weitergehen dienten oder bei einer anderen als der geforderten Pose erfolgten. In der Wiederholung erfasste der Test die Ausgabe eine Sekunde nach dem Tastendruck und blendete die Vorhersage währenddessen aus.
+
+Die Wiederholung ergab **28 von 31 korrekten Zählungen (90,3 %)**. In denselben 28 Versuchen stimmten auch die einzelnen Finger. Zeige- und Ringfinger als Zweierkombination wurden übersprungen. Die abschließende Aufforderung für ein leeres Bild wurde in dieser Sitzung nicht aufgezeichnet. Alle 31 erfassten Posen lieferten Handpunkte. Ein separater technischer Kameratest ergab bei leerem Bild `no_hand`.
+
+| Geforderte Anzahl | Richtig | Aufgezeichnet |
+| --- | ---: | ---: |
+| 0 | 1 | 1 |
+| 1 | 5 | 5 |
+| 2 | 9 | 9 |
+| 3 | 8 | 10 |
+| 4 | 5 | 5 |
+| 5 | 0 | 1 |
+
+Bei Daumen + Mittel- + kleinem Finger und bei der offenen Hand fehlte in der Ausgabe der Mittelfinger. Bei Daumen + Ring- + kleinem Finger fehlte der kleine Finger. Der Versuch prüfte eine Person in einer Sitzung. Die erwarteten Finger ergeben sich aus den Aufforderungen. Ohne gespeicherte Kamerabilder lässt sich die tatsächliche Ausführung nicht nachträglich prüfen. Die Quote beschreibt die erfassten Versuche dieser Sitzung.
+
+Die 20 automatisierten Tests decken unter anderem Position, Maßstab und Drehung der synthetischen Handpunkte, den verzögerten Aufnahmezeitpunkt und die getrennte Bewertung von Anzahl, genauer Kombination und leerem Bild ab.
 
 ## Bildklassifikation
+
+Stand: 01.12.2026. Die erste Runde vergleicht Baseline und Augmentation mit einem Seed, identischer Personenaufteilung und Kopfinitialisierung. Die Testdaten wurden nach Abschluss beider Haupttrainingsläufe ausgewertet.
 
 3.500 Beispiele: 2.450 Training, 525 Validierung, 525 Test. Je 75 Testbeispiele pro Klasse, insgesamt 320 Testpersonen. Das Datenmanifest ist in [metadata](../metadata/manifest.csv) versioniert.
 

@@ -53,10 +53,9 @@ Eine Anwendung für **eine Hand in einem festen Bildbereich**, ein kompakter Bil
 Die feste Bildregion würde eine zusätzliche automatische Handlokalisierung zunächst ersparen.
 Bilder ohne Hand müssen ebenfalls durch die Verarbeitung laufen können.
 
-Als Modellansatz bietet sich Transfer Learning mit einem kleinen vortrainierten Bildmodell an.
-Die konkrete Architektur, Bibliothek und Trainingsumgebung bleiben offen.
-Eine einfache Basiskonfiguration und dieselbe Konfiguration mit Datenaugmentation könnten den Vergleich bilden.
-Es soll nur ein zentraler Einflussfaktor untersucht werden.
+Der [ausgearbeitete Implementierungsplan](implementierung.md) schlägt PyTorch und MobileNetV3-Small als eingefrorenen Merkmalsextraktor mit eigener Ausgabeschicht für sieben Klassen vor.
+Er konkretisiert Datenaufbereitung, Startparameter, Dateien, Prüfungen und Bedienung. Die Modellwahl bleibt ein technischer Vorschlag; es wurde noch keine Modellimplementierung begonnen.
+Eine Basiskonfiguration und dieselbe Konfiguration mit Datenaugmentation bilden den vorgeschlagenen Vergleich. So wird ein zentraler Einflussfaktor untersucht.
 
 Mögliche Forschungsfrage, noch nicht beschlossen:
 
@@ -102,20 +101,11 @@ Vorgeschlagene Datenregeln:
 
 Keine Mindestgenauigkeit oder garantierte Bildrate wird vorab behauptet.
 
-## Vorschlag für die Verteilung der 8 Stunden
+## Verteilung der 8 Stunden
 
-| Arbeitspaket | Aktive Zeit | Ergebnis |
-| --- | --- | --- |
-| Anforderungen und Ansatz festlegen | 0,5 h | Klassen, Forschungsfrage und Umfang |
-| Daten prüfen und vorbereiten | 1,5 h | Kleine Auswahl, no_gesture-Beispiele, feste Splits |
-| Modell, Vergleich und Auswertung | 1,5 h | Reproduzierbare Konfigurationen, Tabelle, Confusion-Matrix |
-| Einfache Kamerademo | 1,0 h | Anzeige der Vorhersage im festen Bildbereich |
-| Repository und Nachvollziehbarkeit prüfen | 0,5 h | Aktuelle Skripte, Anleitung und KI-Protokoll |
-| Paper schreiben und prüfen | 3,0 h | Maximal vier Seiten im IEEE-Format |
-| **Summe** | **8,0 h** | |
-
-Trainingslaufzeit kommt separat hinzu. Falls Datenaufbereitung oder Modelltraining den Rahmen sprengen, zuerst Datenumfang und Demo-Komfort reduzieren.
-Die wissenschaftliche Auswertung und das Paper behalten Vorrang.
+Die aktuelle Aufteilung steht zentral im [Implementierungsplan, Abschnitt 8](implementierung.md#8-reihenfolge-und-gesamtbudget): insgesamt 5 Stunden aktive Planung/Umsetzung/Auswertung und 3 Stunden für das Paper.
+Bereits verbrauchte Planungszeit ist darin enthalten; höchstens 16 Stunden zusätzliche Trainingslaufzeit kommen separat hinzu.
+Bei Verzögerungen Datenumfang und Demo-Komfort reduzieren. Wissenschaftliche Auswertung und Paper behalten Vorrang.
 
 ## Vorschlag für das vierseitige Paper
 
@@ -130,13 +120,12 @@ Die wissenschaftliche Auswertung und das Paper behalten Vorrang.
 
 Die Verteilung ist ein Schreibbudget, keine zusätzliche Formatvorgabe des Dozenten.
 
-## Nächste Schritte der Planung
+## Übergang zur Umsetzung
 
-1. Konkreten Modellansatz und ein Vergleichsexperiment festlegen.
-2. Umfang der Daten, geeignete no_gesture-Beispiele und Ergänzung durch eigene Aufnahmen festlegen.
-3. Rolle und einfacher Ablauf der Kamerademo festlegen.
-4. Verfügbare Trainingshardware, Teamdaten und verbindliche Moodle-Frist ergänzen.
-5. Erst anschließend die Umsetzung beginnen.
+1. Den konkreten Implementierungsentwurf fachlich prüfen und offene Grenzfälle der no_gesture-Auswahl klären.
+2. Teamdaten und verbindliche Moodle-Frist ergänzen. Die verfügbare Mac-Hardware ist im Implementierungsplan erfasst; MPS wird erst bei der Einrichtung praktisch geprüft.
+3. Die Umsetzung mit Umgebung und Datenpipeline beginnen und den weiteren Schritten des Implementierungsplans folgen.
+4. Eigene Aufnahmen nur ergänzen, falls die vorhandenen Negativbeispiele oder der Kameratransfer es erfordern.
 
 ## Pflege des Repositorys
 

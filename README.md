@@ -16,6 +16,7 @@ Die sechs Zielposen werden als Faust/0 und 1–5 angezeigt. Ihre Definitionen un
 ## Dokumentation
 
 - [Aktueller Projektplan](docs/planung.md)
+- [Implementierungsplan](docs/implementierung.md)
 - [Bestätigte Entscheidungen](docs/entscheidungen.md)
 - [Gestenübersicht mit Originalbildern](docs/gesten.md)
 - [Kritische Datensatzbewertung](docs/datenbewertung.md)
@@ -28,3 +29,4 @@ Skripte für im Paper berichtete Experimente bleiben zur Nachvollziehbarkeit erh
 Bisher wurden Metadaten und Beispielbilder geprüft; sieben unveränderte Originalbilder sind mit Quellen für die Dokumentation enthalten.
 Die sechs positiven Gestenlabels werden direkt übernommen. Die Ergänzung der Auffangklasse und die konkrete Datenauswahl stehen noch aus.
 Modelltraining und Messung der Modellgüte stehen aus.
+Ein ausgearbeiteter Implementierungsvorschlag liegt vor: MobileNetV3-Small als eingefrorener Merkmalsextraktor, ein eigener Klassifikator für sieben Klassen und ein Vergleich mit/ohne Datenaugmentation. Die technische Umsetzung ist noch nicht begonnen.

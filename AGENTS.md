@@ -4,6 +4,7 @@
 
 - Dieses Repository ist die verbindliche Ablage für das Abschlussprojekt.
 - Lies vor Änderungen README.md, docs/planung.md und docs/entscheidungen.md.
+- Für die Umsetzung liegt docs/implementierung.md als ausgearbeiteter technischer Vorschlag vor; den Status bestätigter Entscheidungen dabei beachten.
 - Dokumentiere bestätigte Entscheidungen und ihre Begründung zeitnah.
 - Trenne bestätigte Festlegungen, Vorschläge und offene Fragen. Behaupte keine Zustimmung zu Vorschlägen.
 - Berücksichtige insgesamt 8 Stunden aktive Arbeit, höchstens 16 Stunden zusätzliche Trainingslaufzeit und ein Paper mit maximal vier Seiten.

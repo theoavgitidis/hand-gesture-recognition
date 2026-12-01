@@ -22,6 +22,7 @@ Der Datensatzvergleich in der obigen Zeile erfolgte noch für das allgemeine Fin
 | Weiterer Schritt | Nutzereingabe / Anlass | KI-Unterstützung | Prüfung |
 | --- | --- | --- | --- |
 | Feste Gesten und Bilddokumentation | „dann können wir weiter mit hagrid machen und festen gästen die zu dem dataset passen“ sowie Auftrag, für jede festgelegte HaGRID-Geste ein Bild aufzunehmen | Ziel auf feste HaGRID-Gesten konkretisiert; aktuelle Pläne und Datensatzbewertung ersetzt; sieben Originalbilder aus dem gepinnten Ausschnitt ausgewählt und als docs/gesten.md eingebunden; Quellenmanifest, Bildnachweis und Original-Lizenztext ergänzt | Alle sieben Bilder visuell auf die gezeigte Pose geprüft; ZIP-CRC geprüft und SHA-256 erfasst; JPEG-Dateien unverändert übernommen. Modellgüte noch nicht gemessen |
+| Implementierungsplan | „entwerfe einen plan für die implementierung“ | docs/implementierung.md mit Modellvorschlag, Datenaufbereitung, kontrolliertem Vergleich, Prüfungen, Kamerademo und Gesamtzeitbudget erstellt; Projektplan und Verweise aktualisiert | Hardware lokal als Apple M3 mit 16 GiB RAM ermittelt; aktuelle offizielle PyTorch-/TorchVision-/OpenCV-Dokumentation geprüft; technische Werte als Vorschläge markiert. Keine Pakete installiert und keine Modell- oder Kameratests durchgeführt |
 
 Die Studierenden müssen die Inhalte fachlich nachvollziehen, selbst prüfen und für die Abgabe verantworten.
 Eine ausdrückliche fachliche Freigabe der Planungsdokumente liegt bislang nicht vor.

@@ -16,5 +16,5 @@ Offene technische Vorschläge stehen im [Projektplan](planung.md).
 | D10 | HaGRID mit festen, zum Datensatz passenden Gesten verwenden. Als Datenbasis dient der bereits geprüfte kleine 30k-Ausschnitt. | Ausdrückliche Entscheidung des Nutzers am 01.12.2026; ersetzt D09 zum allgemeinen Fingerzählen. Der Ausschnitt konkretisiert die zuvor empfohlene kleine HaGRID-Version. |
 | D11 | Für jede Klasse ein echtes HaGRID-Bild in die Dokumentation aufnehmen, mit Originalbezeichnung und Quelle. | Ausdrücklicher Auftrag des Nutzers. no_gesture wird durch die andere HaGRID-Pose like illustriert und als eigene Zuordnung gekennzeichnet. |
 
-Ein konkretes Modell, ein Vergleichsexperiment, die genaue Datenauswahl und die Live-Demo sind bislang Vorschläge. Die aktuelle [Datensatzbewertung](datenbewertung.md) berücksichtigt die festen Zielgesten.
+Ein konkretes Modell, ein Vergleichsexperiment, die genaue Datenauswahl und die Live-Demo sind bislang Vorschläge. Der [Implementierungsplan](implementierung.md) konkretisiert sie als Entwurf; eine Bestätigung der technischen Modellwahl wird damit nicht behauptet. Die aktuelle [Datensatzbewertung](datenbewertung.md) berücksichtigt die festen Zielgesten.
 Die Mac-Kamera wurde als mögliche Testquelle besprochen; sie ist noch keine verbindlich festgelegte technische Lösung.

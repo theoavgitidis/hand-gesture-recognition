@@ -7,6 +7,7 @@
 - Dokumentiere bestätigte Entscheidungen und ihre Begründung zeitnah.
 - Trenne bestätigte Festlegungen, Vorschläge und offene Fragen. Behaupte keine Zustimmung zu Vorschlägen.
 - Berücksichtige insgesamt 8 Stunden aktive Arbeit, höchstens 16 Stunden zusätzliche Trainingslaufzeit und ein Paper mit maximal vier Seiten.
+- Ziel ist das Zählen ausgestreckter Finger unabhängig von der Kombination. Daumen-hoch ist 1; zählbare andere Handgesten dürfen nicht pauschal no_gesture werden.
 - Die aktuelle Phase ist Planung. Implementierung und Training folgen nach der Festlegung des Ansatzes.
 
 ## Git und Pflege
@@ -23,5 +24,6 @@
 - Pflege docs/ki-nutzung.md für tatsächlich geleistete KI-Unterstützung; das Protokoll ersetzt nicht die vorgeschriebene Erklärung.
 - Keine erfundenen Ergebnisse, Trainingsläufe, Quellen, Modellversionen oder Prüfungen.
 - Dokumentiere später Datenquelle, Klassenmapping, Splits, Vorverarbeitung, Konfigurationen und gemessene Ergebnisse.
+- Beachte docs/datenbewertung.md: HaGRID-Gestenlabels und no_gesture-Labels entsprechen nicht unmittelbar unseren Fingerzahlklassen.
 - Verhindere Überschneidungen von Personen und Aufnahmeserien zwischen Training, Validierung und Test.
 - Versioniere keine vollständigen Datensätze, Kameraaufnahmen, Modellgewichte oder Zugangsdaten als gewöhnliche Git-Dateien. Halte nötige kleine Auswertungstabellen und Abbildungen nachvollziehbar.

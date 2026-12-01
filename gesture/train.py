@@ -1,4 +1,4 @@
-"""Train a paired baseline or augmentation run without touching the final test."""
+"""Train a classification head using training and validation data."""
 import argparse
 import csv
 import hashlib
@@ -9,15 +9,16 @@ import time
 
 import torch
 from sklearn.metrics import accuracy_score, f1_score
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, TensorDataset
 
 from .common import choose_device, load_config, project_path, set_seed, sha256_file, write_json
 from .data import GestureDataset, load_manifest, validate_manifest
 from .model import GestureModel
 
 
-def run_epoch(model, loader, device, optimizer=None, deadline=float("inf")):
+def run_epoch(model, loader, device, optimizer=None, deadline=float("inf"), cached_features=False):
     model.train(optimizer is not None)
+    predict = model.head if cached_features else model
     total_loss, targets, predictions = 0.0, [], []
     for inputs, labels in loader:
         if time.monotonic() > deadline:
@@ -26,7 +27,7 @@ def run_epoch(model, loader, device, optimizer=None, deadline=float("inf")):
         if optimizer:
             optimizer.zero_grad(set_to_none=True)
         with torch.set_grad_enabled(optimizer is not None):
-            logits = model(inputs)
+            logits = predict(inputs)
             loss = torch.nn.functional.cross_entropy(logits, labels)
             if not torch.isfinite(loss):
                 raise RuntimeError("Non-finite training loss")
@@ -37,11 +38,31 @@ def run_epoch(model, loader, device, optimizer=None, deadline=float("inf")):
         targets.extend(labels.cpu().tolist())
         predictions.extend(logits.detach().argmax(1).cpu().tolist())
     return {"loss": total_loss / len(targets), "accuracy": accuracy_score(targets, predictions),
-            "macro_f1": f1_score(targets, predictions, labels=list(range(model.head.out_features)), average="macro", zero_division=0)}
+            "macro_f1": f1_score(targets, predictions, labels=list(range(model.class_count)), average="macro", zero_division=0)}
+
+
+def cache_embeddings(model, dataset, batch_size, device, deadline):
+    embeddings, targets = [], []
+    for inputs, labels in DataLoader(dataset, batch_size=batch_size, generator=torch.Generator()):
+        if time.monotonic() > deadline:
+            raise TimeoutError("Total training-time budget exhausted")
+        embeddings.append(model.extract_features(inputs.to(device)).cpu())
+        targets.append(labels)
+    return TensorDataset(torch.cat(embeddings), torch.cat(targets))
 
 
 def train(config, variant, device_name="auto", run_name=None, smoke=False):
     import torchvision
+    settings = config["training"]
+    hidden_size = config["model"].get("hidden_size", 0)
+    selection_metric = settings.get("selection_metric", "macro_f1")
+    cache_features = settings.get("cache_features", False)
+    if settings["epochs"] < 1 or hidden_size < 0:
+        raise ValueError("Epochs must be positive and hidden size must be nonnegative")
+    if selection_metric not in ("accuracy", "macro_f1"):
+        raise ValueError("Selection metric must be accuracy or macro_f1")
+    if cache_features and variant == "augmentation":
+        raise ValueError("Feature caching requires deterministic inputs, so use the baseline variant")
     rows = load_manifest(config["paths"]["manifest"])
     validate_manifest(rows, config["classes"])
     digest = sha256_file(project_path(config["paths"]["manifest"]))
@@ -60,7 +81,7 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
     set_seed(config["seed"])
     torch.set_num_threads(4)
     device = choose_device(device_name)
-    model = GestureModel(len(config["classes"])).to(device)
+    model = GestureModel(len(config["classes"]), hidden_size=hidden_size).to(device)
     initial_head_sha = hashlib.sha256(b"".join(value.detach().cpu().numpy().tobytes() for value in model.head.state_dict().values())).hexdigest()
     loaders = {}
     for split in ("train", "val"):
@@ -68,9 +89,9 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
         if smoke:
             selected = [row for label in config["classes"] for row in [r for r in selected if r["label"] == label][:2]]
         data = GestureDataset(selected, config["classes"], config["preprocessing"], augment=variant == "augmentation" and split == "train")
-        loaders[split] = DataLoader(data, batch_size=config["training"]["batch_size"], shuffle=split == "train",
-                                    num_workers=config["training"]["num_workers"], generator=torch.Generator().manual_seed(config["seed"]))
-    optimizer = torch.optim.AdamW(model.head.parameters(), lr=config["training"]["learning_rate"], weight_decay=config["training"]["weight_decay"])
+        loaders[split] = DataLoader(data, batch_size=settings["batch_size"], shuffle=split == "train",
+                                    num_workers=settings["num_workers"], generator=torch.Generator().manual_seed(config["seed"]))
+    optimizer = torch.optim.AdamW(model.head.parameters(), lr=settings["learning_rate"], weight_decay=settings["weight_decay"])
     budget_path = project_path(config["paths"]["runs"]) / "training_budget.json"
     budget = json.loads(budget_path.read_text()) if budget_path.exists() else {"elapsed_seconds": 0.0, "runs": []}
     remaining = 16 * 3600 - budget["elapsed_seconds"]
@@ -80,25 +101,31 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
     deadline = start + remaining
     best_key = (-1.0, float("-inf"))
     history = []
-    epochs = 1 if smoke else config["training"]["epochs"]
+    epochs = 1 if smoke else settings["epochs"]
     metadata = {"run_name": name, "variant": variant, "smoke": smoke, "device": str(device), "seed": config["seed"],
                 "initial_head_sha256": initial_head_sha, "manifest_sha256": digest,
                 "trainable_parameters": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
                 "environment": {"python": sys.version.split()[0], "torch": str(torch.__version__), "torchvision": str(torchvision.__version__), "machine": platform.machine()},
-                "config": config}
+                "config": config, "selection_metric": selection_metric}
     print(json.dumps({"run": name, "device": str(device), "train_samples": len(loaders["train"].dataset), "val_samples": len(loaders["val"].dataset), "trainable_parameters": metadata["trainable_parameters"]}), flush=True)
     try:
+        if cache_features:
+            for split, loader in loaders.items():
+                data = cache_embeddings(model, loader.dataset, settings["batch_size"], device, deadline)
+                loaders[split] = DataLoader(data, batch_size=settings["batch_size"], shuffle=split == "train",
+                                            generator=loader.generator)
         for epoch in range(1, epochs + 1):
             epoch_start = time.monotonic()
-            train_metrics = run_epoch(model, loaders["train"], device, optimizer, deadline)
-            val_metrics = run_epoch(model, loaders["val"], device, deadline=deadline)
+            train_metrics = run_epoch(model, loaders["train"], device, optimizer, deadline, cache_features)
+            val_metrics = run_epoch(model, loaders["val"], device, deadline=deadline, cached_features=cache_features)
             record = {"epoch": epoch, **{f"train_{key}": value for key, value in train_metrics.items()},
                       **{f"val_{key}": value for key, value in val_metrics.items()}, "seconds": time.monotonic() - epoch_start}
             history.append(record)
-            key = (val_metrics["macro_f1"], -val_metrics["loss"])
+            key = (val_metrics[selection_metric], -val_metrics["loss"])
             if key > best_key:
                 best_key = key
-                metadata.update(best_epoch=epoch, best_val_macro_f1=val_metrics["macro_f1"], best_val_loss=val_metrics["loss"])
+                metadata.update(best_epoch=epoch, best_val_accuracy=val_metrics["accuracy"],
+                                best_val_macro_f1=val_metrics["macro_f1"], best_val_loss=val_metrics["loss"])
                 checkpoint = {"format_version": 1, "state_dict": {key: value.detach().cpu() for key, value in model.state_dict().items()},
                               "classes": config["classes"], "preprocessing": config["preprocessing"], "config": config,
                               "manifest_sha256": digest, "run_name": name, "variant": variant, "best_epoch": epoch}
@@ -123,9 +150,22 @@ def main():
     parser.add_argument("--variant", choices=("baseline", "augmentation"), required=True)
     parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
     parser.add_argument("--run-name")
+    parser.add_argument("--epochs", type=int)
+    parser.add_argument("--hidden-size", type=int, help="Width of an optional hidden layer in the classifier")
+    parser.add_argument("--selection-metric", choices=("accuracy", "macro_f1"))
+    parser.add_argument("--cache-features", action="store_true", help="Extract frozen features once for deterministic images")
     parser.add_argument("--smoke", action="store_true", help="One small train/validation epoch, stored separately")
     args = parser.parse_args()
-    print(train(load_config(args.config), args.variant, args.device, args.run_name, args.smoke))
+    config = load_config(args.config)
+    if args.epochs is not None:
+        config["training"]["epochs"] = args.epochs
+    if args.hidden_size is not None:
+        config["model"]["hidden_size"] = args.hidden_size
+    if args.selection_metric is not None:
+        config["training"]["selection_metric"] = args.selection_metric
+    if args.cache_features:
+        config["training"]["cache_features"] = True
+    print(train(config, args.variant, args.device, args.run_name, args.smoke))
 
 
 if __name__ == "__main__":

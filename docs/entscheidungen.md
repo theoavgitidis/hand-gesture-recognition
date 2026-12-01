@@ -19,5 +19,6 @@ Offene technische Vorschläge stehen im [Projektplan](planung.md).
 | D14 | 3.500 Beispiele mit gleichem Klassenumfang und personengetrennten Splits; ein Seed und je zehn Epochen für Baseline und Augmentation. | Ausgeführter, dokumentierter Vergleich; gleiche Kopfinitialisierung und identisches Manifest geprüft. |
 | D15 | Baseline für die Kamera verwenden. | Höherer Validierungs-Macro-F1; Auswahl vor Verwendung der Testwerte. |
 | D16 | Bildtestmetriken und qualitativen Live-Eindruck getrennt berichten. | Nutzer schätzt Webcam-Erkennung auf etwa 70 % und nennt insbesondere three → peace. Keine gelabelte Live-Versuchsreihe vorhanden. |
+| D17 | Zuerst die Gesamt-Accuracy mit eingefrorenem MobileNet verbessern. Ein mögliches Fine-Tuning folgt danach als eigenes Experiment. | Vom Nutzer festgelegte Reihenfolge. Die erste Runde vergleicht Klassifikationsköpfe anhand der Gesamt-Accuracy auf der Validierung. [Ergebnisse](ergebnisse.md) |
 
 Die [Umsetzung](implementierung.md) und [Ergebnisse](ergebnisse.md) sind dokumentiert. Das vierseitige Paper und die formalen Abgabedaten stehen noch aus.

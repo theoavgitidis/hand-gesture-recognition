@@ -27,6 +27,8 @@ Der Datensatzvergleich in der obigen Zeile erfolgte noch für das allgemeine Fin
 
 Die Umsetzung wurde im Chat ausdrücklich freigegeben. Die Studierenden müssen Inhalte und Code fachlich nachvollziehen, selbst prüfen und für die Abgabe verantworten; das Protokoll ersetzt die offizielle KI-Erklärung nicht.
 
+Zum Auftrag „wir wollen erstmal die gesamt accuraccy verbessern und dann finetunen“ ergänzte Codex einen optionalen Klassifikationskopf mit verborgener Schicht, die Wiederverwendung eingefrorener Merkmale, Checkpoint-Auswahl nach Accuracy sowie den Test für das Speichern und Laden beider Kopftypen. Codex führte den Vergleich auf MPS aus, wertete die gespeicherten Checkpoints auf denselben 525 Validierungsbildern aus und prüfte die Identität aller MobileNet-Tensoren. Die zehn automatisierten Tests bestanden. Der beste neue Kopf erreichte 83,24 % Validierungs-Accuracy gegenüber 76,95 % für die ursprüngliche Baseline. [Ergebnisbericht](ergebnisse.md#gesamt-accuracy-bei-eingefrorenem-mobilenet)
+
 ## Fortführung
 
 Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.

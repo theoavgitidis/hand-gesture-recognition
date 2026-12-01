@@ -69,23 +69,29 @@ def test_background_regions_and_subject_groups():
         assert subject_split(user, 42, ratios, {user}) != "test"
 
 
-def test_frozen_features_and_checkpoint_roundtrip(tmp_path):
+@pytest.mark.parametrize("hidden_size", [0, 128])
+def test_frozen_features_and_checkpoint_roundtrip(tmp_path, hidden_size):
     torch.set_num_threads(2)
     torch.manual_seed(42)
-    model = GestureModel(pretrained=False)
+    model = GestureModel(pretrained=False, hidden_size=hidden_size)
     before = {name: value.clone() for name, value in model.features.state_dict().items()}
     model.train()
     inputs = torch.rand(2, 3, 64, 64)
     torch.nn.functional.cross_entropy(model(inputs), torch.tensor([0, 1])).backward()
-    assert model.head.weight.grad is not None
+    assert all(parameter.grad is not None for parameter in model.head.parameters())
     assert all(parameter.grad is None for parameter in model.features.parameters())
     assert not model.features.training
     for name, value in model.features.state_dict().items():
         torch.testing.assert_close(value, before[name], rtol=0, atol=0)
     config = load_config()
+    if hidden_size:
+        config["model"]["hidden_size"] = hidden_size
     path = tmp_path / "model.pt"
-    torch.save({"format_version": 1, "state_dict": copy.deepcopy(model.state_dict()), "classes": config["classes"],
-                "preprocessing": config["preprocessing"]}, path)
+    payload = {"format_version": 1, "state_dict": copy.deepcopy(model.state_dict()), "classes": config["classes"],
+               "preprocessing": config["preprocessing"]}
+    if hidden_size:
+        payload["config"] = config
+    torch.save(payload, path)
     restored, checkpoint = load_checkpoint(path, torch.device("cpu"))
     assert checkpoint["classes"] == config["classes"]
     torch.testing.assert_close(model.eval()(inputs), restored(inputs), rtol=0, atol=0)

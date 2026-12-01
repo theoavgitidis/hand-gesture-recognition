@@ -1,6 +1,6 @@
 # Projektplan
 
-Stand: 01.12.2026. Phase: **Erster Prototyp implementiert und ausgewertet; Paper offen**.
+Stand: 01.12.2026. Phase: **Prototyp ausgewertet, Gesamt-Accuracy vor dem Fine-Tuning untersucht, Paper offen**.
 Bestätigte Festlegungen stehen in [entscheidungen.md](entscheidungen.md).
 Alle nachfolgend ausdrücklich als Vorschlag gekennzeichneten Punkte sind noch offen.
 
@@ -104,7 +104,7 @@ Die Baseline erreicht 81,33 % Test-Accuracy und 0,8130 Macro-F1; die Augmentatio
 
 Der ursprüngliche Budgetrahmen umfasst insgesamt 5 Stunden aktive Planung/Umsetzung/Auswertung und 3 Stunden für das Paper. Bereits geleistete Arbeit ist darin enthalten; eine vollständige aktive Zeiterfassung wurde nicht geführt.
 Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS; einschließlich separatem Kurzlauf etwa 118 Sekunden. Diese Laufzeiten ersetzen keine Erfassung der aktiven Projektarbeit. Die Obergrenze zusätzlicher Trainingszeit bleibt 16 Stunden.
-Die weitere Arbeit konzentriert sich auf das Paper und die nachvollziehbare Darstellung der vorhandenen Ergebnisse.
+Die Verbesserung der Gesamt-Accuracy beginnt mit dem Klassifikationskopf bei eingefrorenem MobileNet. Fine-Tuning ist der darauffolgende Versuch. Trainingszeiten und Validierungsergebnisse stehen im [Ergebnisbericht](ergebnisse.md). Für das Paper bleibt das ursprüngliche Schreibbudget eingeplant.
 
 ## Vorschlag für das vierseitige Paper
 
@@ -124,7 +124,7 @@ Die Verteilung ist ein Schreibbudget, keine zusätzliche Formatvorgabe des Dozen
 1. Vierseitiges IEEE-Paper mit Methoden, Ergebnissen und Grenzen erstellen.
 2. Teamdaten, Matrikelnummern und verbindliches Moodle-Datum ergänzen.
 3. Vorgeschriebene KI-Erklärung anhand des laufend gepflegten Protokolls ausfüllen.
-4. Weitere Modellverbesserungen nur als getrennten Versuch behandeln; der erste Test ist bereits betrachtet.
+4. Fine-Tuning nach dem Versuch mit eingefrorenem MobileNet gesondert untersuchen. Für einen unabhängigen Bildvergleich zusätzliche bisher ungenutzte Personen zurückhalten.
 
 ## Pflege des Repositorys
 

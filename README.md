@@ -1,6 +1,6 @@
 # hand-gesture-recognition
 
-Lokaler Prototyp zur Erkennung fester statischer HaGRID-Gesten. Implementiert sind Datenaufbereitung, zwei Trainingsvarianten, Auswertung sowie Einzelbild- und Kameramodus.
+Lokaler Prototyp zur Erkennung fester statischer HaGRID-Gesten. Implementiert sind Datenaufbereitung, Klassifikatortraining, Auswertung sowie Einzelbild- und Kameramodus.
 
 Die sieben Klassen sind `fist`, `one`, `peace`, `three`, `four`, `palm` und `no_gesture`. Die Zahlen 0–5 bezeichnen die festen Posen in der **[Gestenübersicht mit Originalbildern](docs/gesten.md)**. Andere Fingerkombinationen werden nicht automatisch gleichgesetzt; Daumen-hoch ist ein Negativbeispiel.
 
@@ -43,6 +43,15 @@ Vorhandene Trainingsläufe werden nicht überschrieben. Für einen ausdrücklich
 
 Rohdaten, Ausschnitte und Modellgewichte bleiben lokal in data/ und runs/. Der GitHub-Checkout enthält Skripte, Konfiguration, Manifest und gemessene Ergebnisse. Die lokalen trainierten Gewichte liegen in `runs/baseline/best.pt` und `runs/augmentation/best.pt`; sie werden durch die Trainingsbefehle neu erzeugt.
 
+Für die explorative Verbesserung der Gesamt-Accuracy bleibt MobileNet eingefroren. Diese Befehle vergleichen längeres Training des linearen Kopfs mit einem Kopf mit zusätzlicher Schicht:
+
+```sh
+python -m gesture.train --variant baseline --run-name linear-30 --epochs 30 --selection-metric accuracy --cache-features
+python -m gesture.train --variant baseline --run-name mlp-30 --epochs 30 --hidden-size 128 --selection-metric accuracy --cache-features
+python -m gesture.evaluate --checkpoint runs/linear-30/best.pt --split val
+python -m gesture.evaluate --checkpoint runs/mlp-30/best.pt --split val
+```
+
 ## Bilder und Kamera
 
 ```sh
@@ -52,6 +61,8 @@ python -m gesture.predict --camera 0
 ```
 
 Ohne `--checkpoint` wird das anhand der Validierung ausgewählte Modell aus results/selected_model.json verwendet. `--example` schneidet die Hand anhand der dokumentierten Originalannotation aus; `--image` erwartet bereits einen Handausschnitt. Eine automatische Handlokalisierung ist nicht enthalten.
+
+Der Kopf mit der höchsten Accuracy aus dem anschließenden Validierungsvergleich kann nach seinem Trainingslauf mit `python -m gesture.predict --checkpoint runs/mlp-30/best.pt --camera 0` ausprobiert werden.
 
 Im Kamerafenster eine Hand mit etwas Rand in das grüne Rechteck halten. Für `three` Zeige-, Mittel- und Ringfinger strecken. `q` beendet das Fenster und gibt die Kamera frei. Der angezeigte Score ist ein Modellwert, keine kalibrierte Wahrscheinlichkeit korrekter Erkennung.
 
@@ -72,6 +83,8 @@ Ein Durchlauf je Variante, 525 Testbeispiele von 320 Personen, 75 Beispiele pro 
 
 Die Baseline wurde für die Demo gewählt. Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS, ohne Einrichtung und Download. Ein einzelner Seed erlaubt keine Aussage über statistisch abgesicherte Überlegenheit.
 
+Im anschließenden Vergleich mit eingefrorenem MobileNet stieg die Gesamt-Accuracy auf denselben 525 Validierungsbildern von 76,95 % auf 80,76 % mit längerem linearem Training und auf 83,24 % mit einer zusätzlichen verborgenen Schicht. Beide Läufe zusammen dauerten rund 30 Sekunden auf MPS. Der beste Checkpoint für den nächsten Versuch stammt aus Epoche 20. [Validierungsvergleich](docs/ergebnisse.md#gesamt-accuracy-bei-eingefrorenem-mobilenet)
+
 Im begleiteten Live-Test schätzte der Nutzer die Erkennung auf ungefähr 70 %, besonders mit Verwechslungen von `three` zu `peace`. Das ist eine qualitative Einschätzung ohne gelabelte Versuchsreihe und keine separat gemessene Webcam-Accuracy. Sie zeigt eine Grenze der Übertragung von HaGRID auf die eigene Kamera. Details: [Ergebnisbericht](docs/ergebnisse.md).
 
 ## Prüfungen
@@ -80,7 +93,7 @@ Im begleiteten Live-Test schätzte der Nutzer die Erkennung auf ungefähr 70 %, 
 python -m pytest -q
 ```
 
-Neun Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, eingefrorene Modellzustände, Checkpoint-Rundlauf, vergleichbare Versuche und die Wiederherstellung lokaler Ausschnitte. Der Daten-Kurzlauf, beide Haupttrainingsläufe, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
+Zehn Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, eingefrorene Modellzustände, das Speichern und Laden beider Kopftypen, vergleichbare Versuche und die Wiederherstellung lokaler Ausschnitte. Training, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
 
 ## Projekt und Dokumentation
 

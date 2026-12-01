@@ -6,7 +6,7 @@ Stand: 01.12.2026. **Erster Prototyp implementiert und praktisch geprüft.** Die
 
 Eine lokale Python-Anwendung erkennt die [sechs festen HaGRID-Gesten](gesten.md) und no_gesture. Ein Handausschnitt durchläuft RGB-Konvertierung, quadratische Auffüllung mit neutralem Rand, bilineare Skalierung auf 224 × 224 und ImageNet-Normalisierung.
 
-MobileNetV3-Small mit IMAGENET1K_V1-Gewichten liefert eingefrorene Merkmale. Globales Average Pooling und eine eigene lineare Ausgabeschicht erzeugen sieben Logits. Trainiert werden 4.039 Parameter. Der Merkmalsextraktor bleibt auch während des Trainings im eval-Modus, sodass BatchNorm-Zustände unverändert bleiben.
+MobileNetV3-Small mit IMAGENET1K_V1-Gewichten liefert eingefrorene Merkmale. Globales Average Pooling liefert 576 Merkmale für einen Kopf mit sieben Ausgaben. Der ursprüngliche lineare Kopf hat 4.039 trainierbare Parameter. Der zusätzlich geprüfte Kopf hat eine verborgene Schicht mit 128 Einheiten, ReLU und Dropout von 0,2. Der Merkmalsextraktor bleibt auch während des Trainings im eval-Modus, sodass BatchNorm-Zustände unverändert bleiben.
 
 Bilddateien und Kamerabilder verwenden dieselbe Vorverarbeitung. Der Kameramodus wandelt OpenCV-BGR in RGB um und verarbeitet einen festen quadratischen Bereich. Das Modell lokalisiert Hände nicht selbst. Kamerabilder werden nicht gespeichert.
 
@@ -46,6 +46,8 @@ Beide Hauptläufe begannen mit identischen Kopfgewichten; der gespeicherte Initi
 
 Ein kleiner separater Funktionslauf ging den Hauptläufen voraus. Danach wurden beide Varianten ohne Anpassung anhand von Testergebnissen auf dem eingefrorenen Test bewertet. Das Demo-Modell wurde anhand der Validierung ausgewählt. [Ergebnisse](ergebnisse.md)
 
+Die anschließende Accuracy-Runde verwendet dieselben Trainings- und Validierungsausschnitte, denselben Seed und den unveränderten Merkmalsextraktor. Sie vergleicht den linearen Kopf über 30 Epochen mit der zusätzlichen verborgenen Schicht bei gleicher Epochenzahl und 74.759 trainierbaren Parametern. Beide Läufe nutzen die deterministische Vorverarbeitung ohne Augmentation. Dadurch lassen sich die einmal berechneten Merkmale im Arbeitsspeicher für alle Epochen wiederverwenden. Der beste Checkpoint wird anhand der Validierungs-Accuracy und bei Gleichstand anhand des Validierungsverlusts gewählt.
+
 ## Dateien und Bedienung
 
 | Datei | Aufgabe |
@@ -58,15 +60,15 @@ Ein kleiner separater Funktionslauf ging den Hauptläufen voraus. Danach wurden 
 | [train.py](../gesture/train.py) | Training, Protokolle, Checkpoints und Laufzeitbudget |
 | [evaluate.py](../gesture/evaluate.py) | Metriken, Vorhersagetabellen, Abbildungen und Validierungsauswahl |
 | [predict.py](../gesture/predict.py) | Handausschnitt, Dokumentationsbeispiel und Kamera |
-| [Tests](../tests/test_pipeline.py) | Neun kritische Daten- und Modellprüfungen |
+| [Tests](../tests/test_pipeline.py) | Daten- und Modellprüfungen, einschließlich Checkpoints beider Kopftypen |
 
 Installation und funktionierende Befehle stehen zentral in der [README](../README.md). Rohdaten/Ausschnitte und Gewichte liegen lokal in data/ und runs/. Kleine Metadaten und Ergebnisse werden versioniert.
 
-Die beiden Hauptläufe benötigen insgesamt etwa 115 Sekunden Trainingszeit, der separate Kurzlauf etwa 2,5 Sekunden. Diese Zeiten enthalten Vorwärts-/Rückwärtsläufe und Validierung, aber weder Einrichtung noch Downloads. runs/training_budget.json führt die kumulierte Trainingszeit gegen das Limit von 16 Stunden.
+Die beiden ursprünglichen Hauptläufe benötigen insgesamt etwa 115 Sekunden Trainingszeit, der separate Kurzlauf etwa 2,5 Sekunden. Für den anschließenden Vergleich der Klassifikationsköpfe kommen rund 30 Sekunden hinzu. Diese Zeiten enthalten Berechnung der Merkmale, Kopftraining und Validierung. runs/training_budget.json führt die kumulierte Trainingszeit gegen das Limit von 16 Stunden.
 
 ## Prüfungen und Grenzen
 
-Neun automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, ein kurzer echter Trainingslauf mit Speichern/Laden ausgeführt, beide Hauptläufe ausgewertet und das Kamerafenster nach macOS-Freigabe vom Nutzer getestet.
+Zehn automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, ein kurzer echter Trainingslauf mit Speichern/Laden ausgeführt, alle Vergleichsläufe ausgewertet und das Kamerafenster nach macOS-Freigabe vom Nutzer mit der ursprünglichen Baseline getestet.
 
 Die Bildauswertung ist personengetrennt; der Live-Test bleibt eine qualitative Nutzereinschätzung. Insbesondere die Unterscheidung von three und peace ist in der eigenen Kamera unzuverlässiger. Die Zielgröße ist ein begrenzter Prototyp, kein Nachweis zuverlässiger Erkennung aller unbekannten Handhaltungen.
 

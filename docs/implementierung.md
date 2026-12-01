@@ -50,6 +50,8 @@ Die anschließende Accuracy-Runde verwendet dieselben Trainings- und Validierung
 
 Die Variante `camera-context` ergänzt pro Trainings- und Validierungsbeispiel zwei zentrierte Quadrate aus dem Originalbild, wo Bildgrenzen und zusätzliche Handannotationen es erlauben. Sonst wird für diese Ansicht der bestehende Ausschnitt wiederverwendet. Bei Hintergründen ohne Hand bleibt derselbe Ausschnitt für alle Ansichten erhalten. So behalten alle sieben Klassen dasselbe Gewicht. Die Auswahl erfolgt nach Accuracy über die gemischten Validierungsausschnitte. Die Trainingszeit nach der Vorbereitung der Kontextausschnitte betrug 27,8 Sekunden auf MPS. [Ausschnittvergleich](ergebnisse.md#einfluss-des-bildausschnitts)
 
+`camera-position` ergänzt vier Ausschnitte mit Faktor 1,35 und jeweils 10 % Versatz nach links, rechts, oben oder unten. Der Positionsvergleich verwendet diagonale Ausschnitte, die im Training nicht vorkommen, auf denselben Validierungspersonen. Dieser Lauf dauerte 62,3 Sekunden auf MPS nach Vorbereitung der Ausschnitte. [Positionsvergleich](ergebnisse.md#einfluss-der-handposition)
+
 ## Dateien und Bedienung
 
 | Datei | Aufgabe |
@@ -71,7 +73,7 @@ Die beiden ursprünglichen Hauptläufe benötigen insgesamt etwa 115 Sekunden Tr
 
 ## Prüfungen und Grenzen
 
-Elf automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, alle Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline und später mit `mlp-30` getestet.
+Elf automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, alle Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30` und `camera-context-30` getestet.
 
 Die Bildauswertung ist personengetrennt; der Live-Test bleibt eine qualitative Nutzereinschätzung. Insbesondere die Unterscheidung von three und peace ist in der eigenen Kamera unzuverlässiger. Die Zielgröße ist ein begrenzter Prototyp, kein Nachweis zuverlässiger Erkennung aller unbekannten Handhaltungen.
 

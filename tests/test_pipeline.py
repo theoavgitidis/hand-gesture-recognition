@@ -11,7 +11,7 @@ import torch
 from PIL import Image
 
 from gesture.common import load_config
-from gesture.context import CameraContextDataset
+from gesture.context import CONTEXT_SQUARES, TRAIN_POSITION_SQUARES, CameraContextDataset
 from gesture.data import ImageTransform, camera_image, padded_box, validate_manifest
 from gesture.model import GestureModel, load_checkpoint
 from gesture.prepare import background_box, restore_crops, subject_split
@@ -145,3 +145,8 @@ def test_camera_context_keeps_second_hands_out_and_preserves_background(tmp_path
     dataset = CameraContextDataset(archive, rows, config["classes"], config["preprocessing"])
     assert dataset.view_counts == {"training_crop": 3, "tight_square": 2, "wide_square": 1}
     assert [target for _, target in dataset.samples] == [config["classes"].index("peace")] * 6 + [6] * 3
+    shifted = CameraContextDataset(archive, rows, config["classes"], config["preprocessing"],
+                                   (*CONTEXT_SQUARES, *TRAIN_POSITION_SQUARES))
+    assert shifted.view_counts["left"] == 2
+    assert shifted.view_counts["right"] == 1
+    assert len(shifted) == 7 * len(rows)

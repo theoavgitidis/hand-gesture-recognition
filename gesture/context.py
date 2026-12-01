@@ -11,20 +11,34 @@ from torch.utils.data import Dataset
 from .data import ImageTransform, intersects, padded_box
 
 
-VIEWS = ("training_crop", "tight_square", "wide_square")
 WIDE_FACTOR = 1.7
+POSITION_FACTOR = 1.35
+POSITION_OFFSET = 0.1
+CONTEXT_SQUARES = (("tight_square", 1, (0, 0)), ("wide_square", WIDE_FACTOR, (0, 0)))
+TRAIN_POSITION_SQUARES = tuple(
+    (name, POSITION_FACTOR, (x, y))
+    for name, x, y in (("left", -POSITION_OFFSET, 0), ("right", POSITION_OFFSET, 0),
+                      ("up", 0, -POSITION_OFFSET), ("down", 0, POSITION_OFFSET))
+)
+VALIDATION_POSITION_SQUARES = (("center", POSITION_FACTOR, (0, 0)),) + tuple(
+    (name, POSITION_FACTOR, (x, y))
+    for name, x, y in (("top_left", -POSITION_OFFSET, -POSITION_OFFSET),
+                      ("top_right", POSITION_OFFSET, -POSITION_OFFSET),
+                      ("bottom_left", -POSITION_OFFSET, POSITION_OFFSET),
+                      ("bottom_right", POSITION_OFFSET, POSITION_OFFSET))
+)
 
 
-def centered_square(box, factor):
+def square_crop(box, factor, offset):
     left, top, right, bottom = box
     side = math.ceil(factor * max(right - left, bottom - top))
-    x = (left + right - side) // 2
-    y = (top + bottom - side) // 2
+    x = (left + right - side) // 2 + round(offset[0] * side)
+    y = (top + bottom - side) // 2 + round(offset[1] * side)
     return x, y, x + side, y + side
 
 
-def camera_views(archive, rows):
-    """Yield the original crop and any valid centered squares for each row in order."""
+def camera_views(archive, rows, squares=CONTEXT_SQUARES):
+    """Yield the original crop and valid square views for each row in order."""
     with zipfile.ZipFile(archive) as source:
         names = {Path(name).stem: name for name in source.namelist() if name.endswith(".jpg")}
         annotations = {}
@@ -38,30 +52,33 @@ def camera_views(archive, rows):
                 rgb = image.convert("RGB")
             training_crop = rgb.crop(original)
             if row["negative_type"] == "background":
-                yield training_crop, None, None
+                yield training_crop, *((None,) * len(squares))
                 continue
             width, height = rgb.size
             hand = int(row["sample_id"].rsplit("-hand", 1)[1])
             boxes = annotations[row["source_label"]][image_id]["bboxes"]
             other_hands = [padded_box(box, width, height, 0) for index, box in enumerate(boxes) if index != hand]
-            squares = []
-            for factor in (1, WIDE_FACTOR):
-                box = centered_square(original, factor)
+            views = []
+            for _, factor, offset in squares:
+                box = square_crop(original, factor, offset)
                 inside = box[0] >= 0 and box[1] >= 0 and box[2] <= width and box[3] <= height
-                valid = inside and all(not intersects(box, other) for other in other_hands)
-                squares.append(rgb.crop(box) if valid else None)
-            yield training_crop, *squares
+                contains_hand = (box[0] <= original[0] and box[1] <= original[1]
+                                 and box[2] >= original[2] and box[3] >= original[3])
+                valid = inside and contains_hand and all(not intersects(box, other) for other in other_hands)
+                views.append(rgb.crop(box) if valid else None)
+            yield training_crop, *views
 
 
 class CameraContextDataset(Dataset):
-    def __init__(self, archive, rows, classes, preprocessing):
+    def __init__(self, archive, rows, classes, preprocessing, squares=CONTEXT_SQUARES):
         indices = {label: index for index, label in enumerate(classes)}
         self.samples = []
-        self.view_counts = dict.fromkeys(VIEWS, 0)
+        view_names = ("training_crop", *(name for name, _, _ in squares))
+        self.view_counts = dict.fromkeys(view_names, 0)
         self.transform = ImageTransform(preprocessing)
-        for row, views in zip(rows, camera_views(archive, rows), strict=True):
+        for row, views in zip(rows, camera_views(archive, rows, squares), strict=True):
             target = indices[row["label"]]
-            for name, image in zip(VIEWS, views, strict=True):
+            for name, image in zip(view_names, views, strict=True):
                 self.view_counts[name] += image is not None
                 self.samples.append((views[0] if image is None else image, target))
 

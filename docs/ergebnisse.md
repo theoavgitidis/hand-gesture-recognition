@@ -59,7 +59,9 @@ Für dieselben 178 Validierungsbilder mit je einer isolierbaren Zielgeste wurden
 | Kopf mit höherer Bild-Accuracy (`mlp-30`) | 86,5 % | 70,8 % | 18,0 % |
 | Kopf mit Kontexttraining (`camera-context-30`) | 83,7 % | 79,8 % | 59,0 % |
 
-Der Kontextlauf übernimmt Architektur, Initialisierung und Datenaufteilung von `mlp-30`. Die neuen Ausschnitte enthalten echten Hintergrund aus demselben Quellbild. MobileNet bleibt eingefroren. Der Checkpoint aus Epoche 24 erreicht **82,10 %** auf den normalen 525 Validierungsbildern gegenüber **83,24 %** mit `mlp-30`. Für weite Quadrate steigt die Zahl richtiger Vorhersagen von 32 auf 105. Der neue Kopf wurde auf einer Mischung von Ausschnittgrößen validiert. Der gezeigte Ausschnittvergleich verwendet einen Teil derselben Validierungspersonen und ist explorativ. Ein Live-Test des Kontextmodells steht aus.
+Der Kontextlauf übernimmt Architektur, Initialisierung und Datenaufteilung von `mlp-30`. Die neuen Ausschnitte enthalten echten Hintergrund aus demselben Quellbild. MobileNet bleibt eingefroren. Der Checkpoint aus Epoche 24 erreicht **82,10 %** auf den normalen 525 Validierungsbildern gegenüber **83,24 %** mit `mlp-30`. Für weite Quadrate steigt die Zahl richtiger Vorhersagen von 32 auf 105. Der neue Kopf wurde auf einer Mischung von Ausschnittgrößen validiert. Der gezeigte Ausschnittvergleich verwendet einen Teil derselben Validierungspersonen und ist explorativ.
+
+Beim Live-Test mit `camera-context-30` wechselte die Erkennung von 3 laut Nutzer etwa alle 0,2 Sekunden zwischen 3, 4 und 5. Die Ausgabe für 2 blieb je nach Position stabil richtig oder stabil bei 5. Die Ausgabe für 1 variierte mit der Position zwischen 0, 1 und gelegentlich 5. Die 4 wurde überwiegend als 5 erkannt. Gelabelte Einzelversuche und gemessene Zeiten liegen für dieses Feedback nicht vor.
 
 Reproduktion nach dem Training der drei Checkpoints:
 
@@ -68,6 +70,23 @@ python -m gesture.check_roi --checkpoint runs/baseline/best.pt --checkpoint runs
 ```
 
 Detailzahlen stehen in [roi_check.json](../results/roi_check.json). Die Accuracy über alle sieben Klassen auf den normalen Ausschnitten steht in den [Validierungsmetriken](../results/camera-context-30/val/metrics.json).
+
+## Einfluss der Handposition
+
+`camera-position-30` ergänzt zum Kontexttraining Ausschnitte mit Versatz von 10 % der Quadratseite auf jeweils einer Achse. Für den Vergleich werden 204 Validierungsbilder ausgewählt, bei denen ein zentriertes Quadrat und alle vier diagonal versetzten Quadrate ins Bild passen und nur die annotierte Zielhand enthalten. Die Diagonalen kommen im Training nicht vor. Die 816 verschobenen Ansichten stammen von denselben 204 Bildern und sind voneinander abhängig.
+
+| Checkpoint | Zentriert richtig | Verschoben richtig | Andere Vorhersage als zentriert | 4 als 5 in verschobenen Ansichten |
+| --- | ---: | ---: | ---: | ---: |
+| `camera-context-30` | 66,7 % | 64,6 % | 25,0 % | 54 von 156 |
+| `camera-position-30` | 71,6 % | 68,9 % | 24,0 % | 34 von 156 |
+
+Die verschobenen Ansichten von 1, 3 und 4 wurden häufiger richtig erkannt. Die Zahl richtig erkannter Zweien blieb bei 42 von 80. Bei der 5 ging sie von 146 auf 132 von 196 zurück. Auf den normalen 525 Validierungsbildern erreichte der neue Kopf **81,71 %** gegenüber 82,10 % mit `camera-context-30`. Die Vorhersagen änderten sich bei einem Positionswechsel fast gleich häufig. Aus dem Vergleich mit Standbildern lässt sich noch keine Aussage über das Flackern im Live-Bild ableiten.
+
+```sh
+python -m gesture.check_roi --positions --checkpoint runs/camera-context-30/best.pt --checkpoint runs/camera-position-30/best.pt
+```
+
+[Positionsvergleich](../results/position_check.json) und [Validierungsmetriken](../results/camera-position-30/val/metrics.json).
 
 ## Nachweise und Reproduktion
 

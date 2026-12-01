@@ -31,6 +31,8 @@ Zum Auftrag „wir wollen erstmal die gesamt accuraccy verbessern und dann finet
 
 Nach dem Webcam-Feedback „5 or fist mostly correct detected, everything else though not“ dokumentierte Codex den zweiten Live-Eindruck, ergänzte einen Ausschnittvergleich und implementierte den Trainingslauf mit quadratischen Ausschnitten aus dem HaGRID-Quellbild. Codex führte den Lauf auf MPS aus, verglich drei Checkpoints auf 178 Bildern, prüfte die sieben Klassen auf der normalen Validierung und ergänzte einen Regressionstest für zweite Hände und Hintergründe. [Ausschnittvergleich](ergebnisse.md#einfluss-des-bildausschnitts)
 
+Nach Nutzerfeedback zu positionsabhängigen Fehlern bei 1 und 2, wechselnden Ausgaben bei 3 und häufigen Verwechslungen von 4 mit 5 unter `camera-context-30` ergänzte Codex Training mit verschobenen Ausschnitten und einen Positionsvergleich. Codex führte den Lauf auf MPS durch, verglich den neuen Kopf auf vier Diagonalansichten von 204 Validierungsbildern, dokumentierte Gewinne und Rückgänge und erweiterte die Prüfung für zweite Hände in verschobenen Ausschnitten. [Positionsvergleich](ergebnisse.md#einfluss-der-handposition)
+
 ## Fortführung
 
 Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.

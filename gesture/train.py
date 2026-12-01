@@ -12,7 +12,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from torch.utils.data import DataLoader, TensorDataset
 
 from .common import choose_device, load_config, project_path, set_seed, sha256_file, write_json
-from .context import CameraContextDataset, WIDE_FACTOR
+from .context import CONTEXT_SQUARES, TRAIN_POSITION_SQUARES, CameraContextDataset
 from .data import GestureDataset, load_manifest, validate_manifest
 from .model import GestureModel
 
@@ -63,14 +63,18 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
     if selection_metric not in ("accuracy", "macro_f1"):
         raise ValueError("Selection metric must be accuracy or macro_f1")
     if cache_features and variant == "augmentation":
-        raise ValueError("Feature caching requires deterministic inputs; use baseline or camera-context")
+        raise ValueError("Feature caching requires deterministic inputs; use baseline or a camera variant")
     rows = load_manifest(config["paths"]["manifest"])
     validate_manifest(rows, config["classes"])
     digest = sha256_file(project_path(config["paths"]["manifest"]))
     summary = json.loads(project_path(config["paths"]["summary"]).read_text())
     if summary["manifest_sha256"] != digest or summary["data_settings"] != config["dataset"]:
         raise ValueError("Manifest or data settings differ from prepared provenance")
-    if variant == "camera-context":
+    camera_squares = {
+        "camera-context": CONTEXT_SQUARES,
+        "camera-position": (*CONTEXT_SQUARES, *TRAIN_POSITION_SQUARES),
+    }.get(variant)
+    if camera_squares is not None:
         archive = project_path(config["dataset"]["archive"])
         if sha256_file(archive) != config["dataset"]["archive_sha256"]:
             raise ValueError("Source archive differs from the pinned dataset")
@@ -94,8 +98,8 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
         selected = [row for row in rows if row["split"] == split]
         if smoke:
             selected = [row for label in config["classes"] for row in [r for r in selected if r["label"] == label][:2]]
-        if variant == "camera-context":
-            data = CameraContextDataset(archive, selected, config["classes"], config["preprocessing"])
+        if camera_squares is not None:
+            data = CameraContextDataset(archive, selected, config["classes"], config["preprocessing"], camera_squares)
             context_counts[split] = data.view_counts
         else:
             data = GestureDataset(selected, config["classes"], config["preprocessing"], augment=variant == "augmentation" and split == "train")
@@ -118,7 +122,7 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
                 "environment": {"python": sys.version.split()[0], "torch": str(torch.__version__), "torchvision": str(torchvision.__version__), "machine": platform.machine()},
                 "config": config, "selection_metric": selection_metric}
     if context_counts:
-        metadata["context_crops"] = {"wide_square_factor": WIDE_FACTOR, "views_before_fallback": context_counts}
+        metadata["context_crops"] = {"squares": camera_squares, "views_before_fallback": context_counts}
     print(json.dumps({"run": name, "device": str(device), "train_samples": len(loaders["train"].dataset), "val_samples": len(loaders["val"].dataset), "trainable_parameters": metadata["trainable_parameters"]}), flush=True)
     try:
         if cache_features:
@@ -159,7 +163,7 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/experiment.json")
-    parser.add_argument("--variant", choices=("baseline", "augmentation", "camera-context"), required=True)
+    parser.add_argument("--variant", choices=("baseline", "augmentation", "camera-context", "camera-position"), required=True)
     parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
     parser.add_argument("--run-name")
     parser.add_argument("--epochs", type=int)

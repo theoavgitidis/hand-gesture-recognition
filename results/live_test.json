@@ -19,5 +19,18 @@
     "user_observation": "5 or fist mostly correct detected, everything else though not",
     "quantitative_accuracy": null,
     "labelled_trials": null
+  },
+  "camera_context_follow_up": {
+    "date": "2026-12-01",
+    "checkpoint": "runs/camera-context-30/best.pt",
+    "type": "qualitative_user_check",
+    "quantitative_accuracy": null,
+    "labelled_trials": null,
+    "observations": {
+      "one": "Predicted as fist in some parts of the box and correctly at others, occasionally as palm.",
+      "peace": "Stable prediction as palm in some positions and stable correct prediction in specific other positions.",
+      "three": "Alternated between three, four and palm, with reported changes roughly every 0.2 seconds.",
+      "four": "Usually predicted as palm and rarely predicted correctly."
+    }
   }
 }

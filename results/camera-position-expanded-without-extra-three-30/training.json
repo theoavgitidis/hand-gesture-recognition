@@ -1,0 +1,189 @@
+{
+  "run_name": "camera-position-expanded-without-extra-three-30",
+  "variant": "camera-position",
+  "smoke": false,
+  "device": "mps",
+  "seed": 42,
+  "initial_head_sha256": "c3102a6434c164c181cecb85e79f768d696418deabd0db948e928c539a70965c",
+  "manifest_sha256": "abb5bd15fa1e05d300b0f61e1177f68d6e01da2052f6938f0ba64789faef1ad2",
+  "trainable_parameters": 74759,
+  "environment": {
+    "python": "3.13.12",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "machine": "arm64"
+  },
+  "config": {
+    "seed": 42,
+    "classes": [
+      "fist",
+      "one",
+      "peace",
+      "three",
+      "four",
+      "palm",
+      "no_gesture"
+    ],
+    "dataset": {
+      "repository": "cj-mills/hagrid-sample-30k-384p",
+      "revision": "40b00da827c57b98efb5bc73f5abf49307c713d4",
+      "archive": "data/raw/hagrid-sample-30k-384p.zip",
+      "archive_bytes": 1009688861,
+      "archive_sha256": "575efb79315ee0de1415bbbacb0ded975ad156cb7c43b1538f27a91c29134861",
+      "samples_per_class": 500,
+      "negative_labels": [
+        "like",
+        "dislike",
+        "call",
+        "rock"
+      ],
+      "negative_hand_samples": 300,
+      "negative_background_samples": 200,
+      "split_ratios": [
+        0.7,
+        0.15,
+        0.15
+      ],
+      "minimum_hand_pixels": 48,
+      "box_margin": 0.2,
+      "documentation_sources": "docs/assets/hagrid/sources.json"
+    },
+    "preprocessing": {
+      "image_size": 224,
+      "fill": [
+        127,
+        127,
+        127
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "rotation_degrees": 10,
+      "brightness": 0.15,
+      "contrast": 0.15
+    },
+    "model": {
+      "architecture": "mobilenet_v3_small",
+      "weights": "IMAGENET1K_V1",
+      "hidden_size": 128
+    },
+    "training": {
+      "epochs": 30,
+      "batch_size": 32,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "num_workers": 0,
+      "selection_metric": "accuracy",
+      "cache_features": true,
+      "extra_train_manifest": "metadata/training_expansion.csv",
+      "excluded_extra_classes": [
+        "three"
+      ]
+    },
+    "variants": [
+      "baseline",
+      "augmentation"
+    ],
+    "paths": {
+      "manifest": "metadata/manifest.csv",
+      "summary": "metadata/dataset_summary.json",
+      "crops": "data/crops",
+      "runs": "runs",
+      "results": "results"
+    }
+  },
+  "selection_metric": "accuracy",
+  "context_crops": {
+    "squares": [
+      [
+        "tight_square",
+        1,
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "wide_square",
+        1.7,
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "left",
+        1.35,
+        [
+          -0.1,
+          0
+        ]
+      ],
+      [
+        "right",
+        1.35,
+        [
+          0.1,
+          0
+        ]
+      ],
+      [
+        "up",
+        1.35,
+        [
+          0,
+          -0.1
+        ]
+      ],
+      [
+        "down",
+        1.35,
+        [
+          0,
+          0.1
+        ]
+      ]
+    ],
+    "views_before_fallback": {
+      "train": {
+        "training_crop": 4348,
+        "tight_square": 3612,
+        "wide_square": 2092,
+        "left": 2800,
+        "right": 2812,
+        "up": 2752,
+        "down": 2862
+      },
+      "val": {
+        "training_crop": 525,
+        "tight_square": 415,
+        "wide_square": 214,
+        "left": 309,
+        "right": 323,
+        "up": 297,
+        "down": 307
+      }
+    }
+  },
+  "training_expansion": {
+    "manifest_sha256": "49aa38a977ada2f208ed19a4fc09212a0e8a286c9a39f385ed11db6000f135f1",
+    "additional_rows": 1898,
+    "pool_views": 30436,
+    "views_per_epoch": 17150,
+    "optimizer_steps_per_epoch": 536,
+    "views_encountered": 30436
+  },
+  "best_epoch": 6,
+  "best_val_accuracy": 0.7806802721088435,
+  "best_val_macro_f1": 0.7802097444324545,
+  "best_val_loss": 0.5788343529038283,
+  "epochs_completed": 30,
+  "training_seconds": 85.8246634999523
+}

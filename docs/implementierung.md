@@ -58,6 +58,8 @@ Der Zusatzindex enthält 2.062 Ausschnitte aus dem vorhandenen ZIP und führt zu
 
 Mit `--extra-train-manifest metadata/training_expansion.csv` zieht der Sampler pro Epoche 17.150 Ansichten aus dem zusätzlichen und dem ursprünglichen Pool. Er zieht innerhalb jeder Klasse und jedes Negativtyps ohne Zurücklegen und mischt alle ausgewählten Ansichten. Die Klasse `no_gesture` behält ihre Verteilung von 60 % anderen Handposen und 40 % Hintergründen. Batchgröße 32, 536 Updates pro Epoche, 30 Epochen, Seed, Initialisierung, Ausschnittvarianten und die Validierung auf 525 Bildern entsprechen `camera-position-30`. Der Ausgangsindex bleibt Grundlage jeder Auswertung. [Ergebnisse](ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
 
+Der Gegenversuch mit `--exclude-extra-class three` entfernt eine Klasse ausschließlich aus dem Zusatzindex und behält ihre ursprünglichen Trainingsbilder und Quoten bei. Die Option und die Prüfsumme des eingelesenen Zusatzindex stehen in der Laufkonfiguration. [Zusatzdaten ohne neue Dreierbeispiele](ergebnisse.md#zusatzdaten-ohne-neue-dreierbeispiele)
+
 ## Dateien und Bedienung
 
 | Datei | Aufgabe |

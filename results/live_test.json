@@ -46,5 +46,17 @@
       "three": "Visible pose with three extended fingers labelled three and later four.",
       "four": "Visible pose with four extended fingers labelled four, palm and four in sampled frames."
     }
+  },
+  "expanded_pool_follow_up": {
+    "date": "2026-12-01",
+    "checkpoint": "runs/camera-position-expanded-30/best.pt",
+    "type": "qualitative_user_check",
+    "quantitative_accuracy": null,
+    "labelled_trials": null,
+    "observations": {
+      "three": "The user reported that three was not recognized during this trial.",
+      "four": "Sometimes labelled palm, with otherwise stable output.",
+      "other_gestures": "The user reported fairly stable outputs for the other gestures."
+    }
   }
 }

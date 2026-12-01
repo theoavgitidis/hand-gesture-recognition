@@ -69,7 +69,7 @@ python -m gesture.predict --camera 0
 
 Ohne `--checkpoint` wird das anhand der Validierung ausgewählte Modell aus results/selected_model.json verwendet. `--example` schneidet die Hand anhand der dokumentierten Originalannotation aus; `--image` erwartet bereits einen Handausschnitt. Eine automatische Handlokalisierung ist nicht enthalten.
 
-Für die Webcam variiert `camera-context-30` die Ausschnittgröße. Der aktuelle Versuch `camera-position-30` ergänzt verschobene Ausschnitte:
+Für die Webcam variiert `camera-context-30` die Ausschnittgröße. Der bisher für die Demo verwendete Checkpoint `camera-position-30` ergänzt verschobene Ausschnitte:
 
 ```sh
 python -m gesture.train --variant camera-context --run-name camera-context-30 --epochs 30 --hidden-size 128 --selection-metric accuracy --cache-features
@@ -104,7 +104,7 @@ Beim anschließenden Live-Versuch mit dem neuen Kopf funktionierten vor allem Fa
 
 Das zusätzliche Training mit verschobenen Ausschnitten steigerte die Accuracy auf diagonal verschobenen HaGRID-Ausschnitten von 64,6 % auf 68,9 %. Die Verwechslung von 4 mit 5 trat seltener auf. Der Nutzer berichtete im anschließenden Live-Test von einer deutlichen Verbesserung. In der Aufnahme sind vereinzelte Verwechslungen weiter sichtbar. [Positionsvergleich](docs/ergebnisse.md#einfluss-der-handposition)
 
-Mit 2.062 zusätzlichen HaGRID-Trainingsbeispielen stieg die Gesamt-Accuracy bei gleichem Updatebudget von 81,71 % auf 83,24 %. Die Erkennung von 3 verschlechterte sich auf den normalen Validierungsbildern. Die Webcam-Ergebnisse oben beziehen sich auf den ursprünglichen Positionslauf. [Vergleich mit mehr Trainingsdaten](docs/ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
+Mit 2.062 zusätzlichen HaGRID-Trainingsbeispielen stieg die Gesamt-Accuracy bei gleichem Updatebudget von 81,71 % auf 83,24 %. Die Erkennung von 3 verschlechterte sich auf den normalen Validierungsbildern und im anschließenden Live-Versuch. Für die Demo bleibt der ursprüngliche Positionslauf vorgesehen. [Vergleich mit mehr Trainingsdaten](docs/ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
 
 ## Prüfungen
 

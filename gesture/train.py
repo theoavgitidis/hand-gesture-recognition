@@ -110,6 +110,9 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
         if sha256_file(archive) != config["dataset"]["archive_sha256"]:
             raise ValueError("Source archive differs from the pinned dataset")
     extra_path = settings.get("extra_train_manifest")
+    excluded_extra_classes = set(settings.get("excluded_extra_classes", ()))
+    if excluded_extra_classes and (not extra_path or not excluded_extra_classes.issubset(config["classes"])):
+        raise ValueError("Excluding added classes requires an expansion manifest and valid class names")
     extra, extra_digest = [], None
     if extra_path:
         if camera_squares is None or smoke:
@@ -117,6 +120,9 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
         extra = load_manifest(extra_path)
         if not extra or any(row["split"] != "train" for row in extra):
             raise ValueError("The expansion must contain only additional training rows")
+        extra = [row for row in extra if row["label"] not in excluded_extra_classes]
+        if not extra:
+            raise ValueError("The class filter removed every expansion row")
         validate_manifest(rows + extra, config["classes"])
         extra_digest = sha256_file(project_path(extra_path))
     name = run_name or (f"smoke-{variant}" if smoke else variant)
@@ -230,6 +236,8 @@ def main():
     parser.add_argument("--selection-metric", choices=("accuracy", "macro_f1"))
     parser.add_argument("--cache-features", action="store_true", help="Extract frozen features once for deterministic images")
     parser.add_argument("--extra-train-manifest", help="Draw the original class quotas from a larger, training-only pool")
+    parser.add_argument("--exclude-extra-class", action="append", default=[],
+                        help="Omit a class from the expansion while retaining its original training examples")
     parser.add_argument("--smoke", action="store_true", help="One small train/validation epoch, stored separately")
     args = parser.parse_args()
     config = load_config(args.config)
@@ -243,6 +251,8 @@ def main():
         config["training"]["cache_features"] = True
     if args.extra_train_manifest:
         config["training"]["extra_train_manifest"] = args.extra_train_manifest
+    if args.exclude_extra_class:
+        config["training"]["excluded_extra_classes"] = args.exclude_extra_class
     print(train(config, args.variant, args.device, args.run_name, args.smoke))
 
 

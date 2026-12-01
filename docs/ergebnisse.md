@@ -102,9 +102,31 @@ Der Trainingspool stieg von 2.450 auf 4.512 Beispiele und umfasst 688 zusätzlic
 | Diagonal verschobene Ausschnitte (816 Ansichten) | 562 / 816 · 68,87 % | 588 / 816 · **72,06 %** |
 | Weite Quadrate (178 Bilder) | 110 / 178 · 61,80 % | 116 / 178 · **65,17 %** |
 
-Auf den normalen Ausschnitten sank die Zahl richtig erkannter Dreien von 56 auf 45 von 75. Die 4 stieg von 51 auf 55 und die 5 von 64 auf 72. Bei diagonal verschobenen Ansichten wurde 4 in 31 statt 34 von 156 Fällen als 5 erkannt. Die Vorhersagen unterschieden sich in 21,3 % statt 24,0 % der Fälle von denen auf dem jeweiligen zentrierten Ausschnitt. Bei den engen Quadraten sank die Accuracy von 83,15 % auf 80,90 %. Die Bildvarianten stammen von bereits verwendeten Validierungspersonen. Die Beobachtungen beruhen auf einem Seed. Eine Webcam-Messung mit dem erweiterten Lauf und ein neuer unabhängiger Test stehen aus.
+Auf den normalen Ausschnitten sank die Zahl richtig erkannter Dreien von 56 auf 45 von 75. Die 4 stieg von 51 auf 55 und die 5 von 64 auf 72. Bei diagonal verschobenen Ansichten wurde 4 in 31 statt 34 von 156 Fällen als 5 erkannt. Die Vorhersagen unterschieden sich in 21,3 % statt 24,0 % der Fälle von denen auf dem jeweiligen zentrierten Ausschnitt. Bei den engen Quadraten sank die Accuracy von 83,15 % auf 80,90 %. Die Bildvarianten stammen von bereits verwendeten Validierungspersonen. Die Beobachtungen beruhen auf einem Seed.
+
+Im Live-Versuch mit `camera-position-expanded-30` wurde 3 laut Nutzer bei keinem seiner Versuche erkannt. 4 erschien gelegentlich als 5, die übrigen Ausgaben waren laut Nutzer recht stabil. Eine gelabelte Zählung und ein neuer unabhängiger Test stehen aus. Für die Demo bleibt deshalb `camera-position-30` die bisher erprobte Variante.
 
 Der beste neue Checkpoint stammt aus Epoche 17. Der Lauf dauerte nach der Vorbereitung der Ausschnitte knapp 90 Sekunden auf MPS. [Trainingsprotokoll](../results/camera-position-expanded-30/training.json), [normale Validierung](../results/camera-position-expanded-30/val/metrics.json), [Positionsvergleich](../results/data_expansion_position_check.json) und [Ausschnittvergleich](../results/data_expansion_roi_check.json).
+
+## Zusatzdaten ohne neue Dreierbeispiele
+
+Nach dem Live-Feedback wurde der erweiterte Lauf mit denselben Einstellungen wiederholt. Aus dem Zusatzindex entfielen ausschließlich die 164 Beispiele für `three`. Alle ursprünglichen Dreierbeispiele blieben enthalten. Insgesamt kamen 1.898 Beispiele hinzu. Eine Sichtprobe von je 16 ursprünglichen und neuen Dreierbeispielen zeigte keine offensichtliche Änderung der gelabelten Pose.
+
+| Validierung | Ursprünglicher Positionslauf | Vollständig erweiterter Lauf | Zusatzdaten ohne neue Dreierbeispiele |
+| --- | ---: | ---: | ---: |
+| Accuracy auf normalen Ausschnitten | 81,71 % | 83,24 % | 83,81 % |
+| 3 korrekt, normale Ausschnitte | 56 / 75 | 45 / 75 | 51 / 75 |
+| 3 korrekt, diagonal verschobene Ausschnitte | 37 / 80 | 29 / 80 | 39 / 80 |
+| 3 korrekt, weite Quadrate | 6 / 17 | 5 / 17 | 9 / 17 |
+| 4 als 5, diagonal verschobene Ausschnitte | 34 / 156 | 31 / 156 | 24 / 156 |
+
+Auf den normalen Ausschnitten wurde 3 in 12 statt 19 Fällen als 2 erkannt. Im ursprünglichen Positionslauf waren es 8. Das Ergebnis ist explorativ und beruht auf einem Seed und denselben Validierungsbildern. Der neue Checkpoint aus Epoche 6 kommt für einen weiteren Kameraversuch infrage. Der ursprüngliche Positionslauf ist weiterhin der bereits erprobte Stand für die Demo.
+
+```sh
+python -m gesture.train --variant camera-position --run-name camera-position-expanded-without-extra-three-30 --epochs 30 --hidden-size 128 --selection-metric accuracy --cache-features --extra-train-manifest metadata/training_expansion.csv --exclude-extra-class three
+```
+
+[Trainingsprotokoll](../results/camera-position-expanded-without-extra-three-30/training.json), [normale Validierung](../results/camera-position-expanded-without-extra-three-30/val/metrics.json), [Positionsvergleich](../results/three_ablation_position_check.json) und [Ausschnittvergleich](../results/three_ablation_roi_check.json).
 
 ## Nachweise und Reproduktion
 

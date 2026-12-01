@@ -1,0 +1,242 @@
+{
+  "split": "val",
+  "scope": "target gestures with all tested squares in frame and a single annotated hand in each",
+  "manifest_sha256": "abb5bd15fa1e05d300b0f61e1177f68d6e01da2052f6938f0ba64789faef1ad2",
+  "samples": 204,
+  "eligible_before_crop_filter": 450,
+  "runs": {
+    "camera-position-expanded-without-extra-three-30": {
+      "training_crop": {
+        "correct": 179,
+        "accuracy": 0.8774509803921569,
+        "classes": {
+          "fist": {
+            "correct": 53,
+            "samples": 54
+          },
+          "four": {
+            "correct": 29,
+            "samples": 39
+          },
+          "one": {
+            "correct": 19,
+            "samples": 22
+          },
+          "palm": {
+            "correct": 48,
+            "samples": 49
+          },
+          "peace": {
+            "correct": 16,
+            "samples": 20
+          },
+          "three": {
+            "correct": 14,
+            "samples": 20
+          }
+        }
+      },
+      "center": {
+        "correct": 152,
+        "accuracy": 0.7450980392156863,
+        "classes": {
+          "fist": {
+            "correct": 53,
+            "samples": 54
+          },
+          "four": {
+            "correct": 22,
+            "samples": 39
+          },
+          "one": {
+            "correct": 19,
+            "samples": 22
+          },
+          "palm": {
+            "correct": 35,
+            "samples": 49
+          },
+          "peace": {
+            "correct": 13,
+            "samples": 20
+          },
+          "three": {
+            "correct": 10,
+            "samples": 20
+          }
+        }
+      },
+      "top_left": {
+        "correct": 148,
+        "accuracy": 0.7254901960784313,
+        "classes": {
+          "fist": {
+            "correct": 52,
+            "samples": 54
+          },
+          "four": {
+            "correct": 21,
+            "samples": 39
+          },
+          "one": {
+            "correct": 17,
+            "samples": 22
+          },
+          "palm": {
+            "correct": 34,
+            "samples": 49
+          },
+          "peace": {
+            "correct": 14,
+            "samples": 20
+          },
+          "three": {
+            "correct": 10,
+            "samples": 20
+          }
+        }
+      },
+      "top_right": {
+        "correct": 148,
+        "accuracy": 0.7254901960784313,
+        "classes": {
+          "fist": {
+            "correct": 53,
+            "samples": 54
+          },
+          "four": {
+            "correct": 23,
+            "samples": 39
+          },
+          "one": {
+            "correct": 16,
+            "samples": 22
+          },
+          "palm": {
+            "correct": 34,
+            "samples": 49
+          },
+          "peace": {
+            "correct": 10,
+            "samples": 20
+          },
+          "three": {
+            "correct": 12,
+            "samples": 20
+          }
+        }
+      },
+      "bottom_left": {
+        "correct": 144,
+        "accuracy": 0.7058823529411765,
+        "classes": {
+          "fist": {
+            "correct": 52,
+            "samples": 54
+          },
+          "four": {
+            "correct": 18,
+            "samples": 39
+          },
+          "one": {
+            "correct": 16,
+            "samples": 22
+          },
+          "palm": {
+            "correct": 39,
+            "samples": 49
+          },
+          "peace": {
+            "correct": 11,
+            "samples": 20
+          },
+          "three": {
+            "correct": 8,
+            "samples": 20
+          }
+        }
+      },
+      "bottom_right": {
+        "correct": 145,
+        "accuracy": 0.7107843137254902,
+        "classes": {
+          "fist": {
+            "correct": 51,
+            "samples": 54
+          },
+          "four": {
+            "correct": 20,
+            "samples": 39
+          },
+          "one": {
+            "correct": 17,
+            "samples": 22
+          },
+          "palm": {
+            "correct": 37,
+            "samples": 49
+          },
+          "peace": {
+            "correct": 11,
+            "samples": 20
+          },
+          "three": {
+            "correct": 9,
+            "samples": 20
+          }
+        }
+      }
+    }
+  },
+  "squares": [
+    [
+      "center",
+      1.35,
+      [
+        0,
+        0
+      ]
+    ],
+    [
+      "top_left",
+      1.35,
+      [
+        -0.1,
+        -0.1
+      ]
+    ],
+    [
+      "top_right",
+      1.35,
+      [
+        0.1,
+        -0.1
+      ]
+    ],
+    [
+      "bottom_left",
+      1.35,
+      [
+        -0.1,
+        0.1
+      ]
+    ],
+    [
+      "bottom_right",
+      1.35,
+      [
+        0.1,
+        0.1
+      ]
+    ]
+  ],
+  "position_summary": {
+    "camera-position-expanded-without-extra-three-30": {
+      "shift_comparisons": 816,
+      "shifted_accuracy": 0.7169117647058824,
+      "changed_from_center": 0.20955882352941177,
+      "four_as_palm_shifted": 24,
+      "four_shifted_views": 156
+    }
+  }
+}

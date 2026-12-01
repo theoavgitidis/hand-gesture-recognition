@@ -11,5 +11,13 @@
   "scope": "User estimate without recorded ground-truth trials. Do not equate this with the held-out HaGRID test accuracy.",
   "frames_saved": false,
   "single_frame_camera_check_passed": true,
-  "camera_released_after_check": true
+  "camera_released_after_check": true,
+  "follow_up": {
+    "date": "2026-12-01",
+    "checkpoint": "runs/mlp-30/best.pt",
+    "type": "qualitative_user_check",
+    "user_observation": "5 or fist mostly correct detected, everything else though not",
+    "quantitative_accuracy": null,
+    "labelled_trials": null
+  }
 }

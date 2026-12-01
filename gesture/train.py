@@ -12,6 +12,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from torch.utils.data import DataLoader, TensorDataset
 
 from .common import choose_device, load_config, project_path, set_seed, sha256_file, write_json
+from .context import CameraContextDataset, WIDE_FACTOR
 from .data import GestureDataset, load_manifest, validate_manifest
 from .model import GestureModel
 
@@ -62,13 +63,17 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
     if selection_metric not in ("accuracy", "macro_f1"):
         raise ValueError("Selection metric must be accuracy or macro_f1")
     if cache_features and variant == "augmentation":
-        raise ValueError("Feature caching requires deterministic inputs, so use the baseline variant")
+        raise ValueError("Feature caching requires deterministic inputs; use baseline or camera-context")
     rows = load_manifest(config["paths"]["manifest"])
     validate_manifest(rows, config["classes"])
     digest = sha256_file(project_path(config["paths"]["manifest"]))
     summary = json.loads(project_path(config["paths"]["summary"]).read_text())
     if summary["manifest_sha256"] != digest or summary["data_settings"] != config["dataset"]:
         raise ValueError("Manifest or data settings differ from prepared provenance")
+    if variant == "camera-context":
+        archive = project_path(config["dataset"]["archive"])
+        if sha256_file(archive) != config["dataset"]["archive_sha256"]:
+            raise ValueError("Source archive differs from the pinned dataset")
     name = run_name or (f"smoke-{variant}" if smoke else variant)
     if not name or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for char in name):
         raise ValueError("Run name must contain only letters, digits, '-' and '_'")
@@ -84,11 +89,16 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
     model = GestureModel(len(config["classes"]), hidden_size=hidden_size).to(device)
     initial_head_sha = hashlib.sha256(b"".join(value.detach().cpu().numpy().tobytes() for value in model.head.state_dict().values())).hexdigest()
     loaders = {}
+    context_counts = {}
     for split in ("train", "val"):
         selected = [row for row in rows if row["split"] == split]
         if smoke:
             selected = [row for label in config["classes"] for row in [r for r in selected if r["label"] == label][:2]]
-        data = GestureDataset(selected, config["classes"], config["preprocessing"], augment=variant == "augmentation" and split == "train")
+        if variant == "camera-context":
+            data = CameraContextDataset(archive, selected, config["classes"], config["preprocessing"])
+            context_counts[split] = data.view_counts
+        else:
+            data = GestureDataset(selected, config["classes"], config["preprocessing"], augment=variant == "augmentation" and split == "train")
         loaders[split] = DataLoader(data, batch_size=settings["batch_size"], shuffle=split == "train",
                                     num_workers=settings["num_workers"], generator=torch.Generator().manual_seed(config["seed"]))
     optimizer = torch.optim.AdamW(model.head.parameters(), lr=settings["learning_rate"], weight_decay=settings["weight_decay"])
@@ -107,6 +117,8 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
                 "trainable_parameters": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
                 "environment": {"python": sys.version.split()[0], "torch": str(torch.__version__), "torchvision": str(torchvision.__version__), "machine": platform.machine()},
                 "config": config, "selection_metric": selection_metric}
+    if context_counts:
+        metadata["context_crops"] = {"wide_square_factor": WIDE_FACTOR, "views_before_fallback": context_counts}
     print(json.dumps({"run": name, "device": str(device), "train_samples": len(loaders["train"].dataset), "val_samples": len(loaders["val"].dataset), "trainable_parameters": metadata["trainable_parameters"]}), flush=True)
     try:
         if cache_features:
@@ -147,7 +159,7 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/experiment.json")
-    parser.add_argument("--variant", choices=("baseline", "augmentation"), required=True)
+    parser.add_argument("--variant", choices=("baseline", "augmentation", "camera-context"), required=True)
     parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
     parser.add_argument("--run-name")
     parser.add_argument("--epochs", type=int)

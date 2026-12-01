@@ -29,6 +29,8 @@ Die Umsetzung wurde im Chat ausdrücklich freigegeben. Die Studierenden müssen 
 
 Zum Auftrag „wir wollen erstmal die gesamt accuraccy verbessern und dann finetunen“ ergänzte Codex einen optionalen Klassifikationskopf mit verborgener Schicht, die Wiederverwendung eingefrorener Merkmale, Checkpoint-Auswahl nach Accuracy sowie den Test für das Speichern und Laden beider Kopftypen. Codex führte den Vergleich auf MPS aus, wertete die gespeicherten Checkpoints auf denselben 525 Validierungsbildern aus und prüfte die Identität aller MobileNet-Tensoren. Die zehn automatisierten Tests bestanden. Der beste neue Kopf erreichte 83,24 % Validierungs-Accuracy gegenüber 76,95 % für die ursprüngliche Baseline. [Ergebnisbericht](ergebnisse.md#gesamt-accuracy-bei-eingefrorenem-mobilenet)
 
+Nach dem Webcam-Feedback „5 or fist mostly correct detected, everything else though not“ dokumentierte Codex den zweiten Live-Eindruck, ergänzte einen Ausschnittvergleich und implementierte den Trainingslauf mit quadratischen Ausschnitten aus dem HaGRID-Quellbild. Codex führte den Lauf auf MPS aus, verglich drei Checkpoints auf 178 Bildern, prüfte die sieben Klassen auf der normalen Validierung und ergänzte einen Regressionstest für zweite Hände und Hintergründe. [Ausschnittvergleich](ergebnisse.md#einfluss-des-bildausschnitts)
+
 ## Fortführung
 
 Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.

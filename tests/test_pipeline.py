@@ -11,6 +11,7 @@ import torch
 from PIL import Image
 
 from gesture.common import load_config
+from gesture.context import CameraContextDataset
 from gesture.data import ImageTransform, camera_image, padded_box, validate_manifest
 from gesture.model import GestureModel, load_checkpoint
 from gesture.prepare import background_box, restore_crops, subject_split
@@ -122,3 +123,25 @@ def test_frozen_crops_can_be_restored_without_reselecting(tmp_path):
     assert restore_crops(archive, [row]) == 1
     assert Image.open(destination).size == (20, 15)
     assert restore_crops(archive, [row]) == 0
+
+
+def test_camera_context_keeps_second_hands_out_and_preserves_background(tmp_path):
+    photo = io.BytesIO()
+    Image.new("RGB", (100, 100), "green").save(photo, format="JPEG")
+    archive = tmp_path / "source.zip"
+    with zipfile.ZipFile(archive, "w") as source:
+        for stem in ("one-hand", "two-hands"):
+            source.writestr(f"dataset/{stem}.jpg", photo.getvalue())
+        source.writestr("dataset/ann_train_val/peace.json", json.dumps({
+            "one-hand": {"bboxes": [[0.45, 0.45, 0.1, 0.1]]},
+            "two-hands": {"bboxes": [[0.45, 0.45, 0.1, 0.1], [0.65, 0.45, 0.1, 0.1]]},
+        }))
+    rows = [{"sample_id": f"{stem}-hand0", "source_image_id": stem, "crop_box": "[40,40,60,60]",
+             "label": "peace", "source_label": "peace", "negative_type": ""}
+            for stem in ("one-hand", "two-hands")]
+    rows.append({"sample_id": "one-hand-background", "source_image_id": "one-hand", "crop_box": "[5,5,25,25]",
+                 "label": "no_gesture", "source_label": "peace", "negative_type": "background"})
+    config = load_config()
+    dataset = CameraContextDataset(archive, rows, config["classes"], config["preprocessing"])
+    assert dataset.view_counts == {"training_crop": 3, "tight_square": 2, "wide_square": 1}
+    assert [target for _, target in dataset.samples] == [config["classes"].index("peace")] * 6 + [6] * 3

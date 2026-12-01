@@ -45,7 +45,29 @@ Der Nutzer schätzte die korrekte Erkennung auf ungefähr 70 %. Nach zunächst a
 
 Die größere Unsicherheit unter eigener Beleuchtung, Handposition und Hintergrund zeigt eine Grenze der Übertragung. Die genaue Ursache ist mit diesem Test nicht isoliert. Eigene gelabelte Kameradaten wären eine Grundlage für einen späteren getrennten Verbesserungsversuch.
 
-Eine Erinnerung an die festgelegte three-Pose (Zeige-, Mittel-, Ringfinger) wurde in der Oberfläche ergänzt. Dies ändert keine Modellgewichte oder die berichteten Testwerte. Es wurden keine Kamerabilder gespeichert.
+Eine Erinnerung an die festgelegte three-Pose (Zeige-, Mittel-, Ringfinger) wurde in der Oberfläche ergänzt. Es wurden keine Kamerabilder gespeichert.
+
+Mit dem späteren Checkpoint `mlp-30` meldete der Nutzer, dass vor allem 5 und Faust überwiegend erkannt wurden. Damit war die höhere Accuracy auf den ursprünglichen HaGRID-Ausschnitten im Live-Eindruck allein kein verlässlicher Indikator. Für diesen zweiten Versuch liegt ebenfalls keine Zählung gelabelter Versuche vor.
+
+## Einfluss des Bildausschnitts
+
+Für dieselben 178 Validierungsbilder mit je einer isolierbaren Zielgeste wurden der ursprüngliche Handausschnitt, ein enges Quadrat und ein Quadrat mit 1,7-facher Seitenlänge verglichen. Alle drei Varianten sind um dieselbe Hand zentriert. Die Stichprobe enthält die sechs Zielgesten mit unterschiedlichen Häufigkeiten. Sie umfasst genau die Bilder, bei denen beide Quadrate ins Bild passen und keine zweite annotierte Hand im größeren Quadrat liegt.
+
+| Checkpoint | Ursprünglicher Ausschnitt | Enges Quadrat | Weites Quadrat |
+| --- | ---: | ---: | ---: |
+| Ursprüngliche Baseline | 80,9 % | 64,0 % | 16,3 % |
+| Kopf mit höherer Bild-Accuracy (`mlp-30`) | 86,5 % | 70,8 % | 18,0 % |
+| Kopf mit Kontexttraining (`camera-context-30`) | 83,7 % | 79,8 % | 59,0 % |
+
+Der Kontextlauf übernimmt Architektur, Initialisierung und Datenaufteilung von `mlp-30`. Die neuen Ausschnitte enthalten echten Hintergrund aus demselben Quellbild. MobileNet bleibt eingefroren. Der Checkpoint aus Epoche 24 erreicht **82,10 %** auf den normalen 525 Validierungsbildern gegenüber **83,24 %** mit `mlp-30`. Für weite Quadrate steigt die Zahl richtiger Vorhersagen von 32 auf 105. Der neue Kopf wurde auf einer Mischung von Ausschnittgrößen validiert. Der gezeigte Ausschnittvergleich verwendet einen Teil derselben Validierungspersonen und ist explorativ. Ein Live-Test des Kontextmodells steht aus.
+
+Reproduktion nach dem Training der drei Checkpoints:
+
+```sh
+python -m gesture.check_roi --checkpoint runs/baseline/best.pt --checkpoint runs/mlp-30/best.pt --checkpoint runs/camera-context-30/best.pt
+```
+
+Detailzahlen stehen in [roi_check.json](../results/roi_check.json). Die Accuracy über alle sieben Klassen auf den normalen Ausschnitten steht in den [Validierungsmetriken](../results/camera-context-30/val/metrics.json).
 
 ## Nachweise und Reproduktion
 

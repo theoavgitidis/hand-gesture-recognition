@@ -61,7 +61,7 @@ Untersuchte Forschungsfrage:
 > Welchen Einfluss hat Datenaugmentation auf die Erkennung von sechs statischen HaGRID-Gesten und no_gesture bei unbekannten Personen?
 
 Umgesetzte Demo: Mac-Kamera mit festem Bildbereich, Klassenanzeige und Modellscore. Nach macOS-Kamerafreigabe vom Nutzer getestet.
-Der Nutzer schätzte die Erkennung auf etwa 70 %, besonders mit three → peace als Fehler. Dies ist ein qualitativer Praxisbefund, getrennt vom Bildtest. [Ergebnisbericht](ergebnisse.md)
+Der Nutzer schätzte die Erkennung in der ursprünglichen Demo auf etwa 70 %, besonders mit three → peace als Fehler. Mit dem späteren Kopf erkannte die Kamera laut Nutzer überwiegend Faust und 5. Ein zusätzlicher Versuch mit variierenden Ausschnitten verbesserte die Accuracy auf weiten HaGRID-Ausschnitten. Der Live-Test des daraus entstandenen Modells steht aus. [Ergebnisbericht](ergebnisse.md)
 
 Für das aktuelle Zeitbudget sind umfangreiche Modellsuchen, eigene Objektdetektoren und dynamische Gesten keine eingeplanten Arbeitspakete.
 

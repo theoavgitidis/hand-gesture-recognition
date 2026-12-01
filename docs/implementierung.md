@@ -48,6 +48,8 @@ Ein kleiner separater Funktionslauf ging den Hauptläufen voraus. Danach wurden 
 
 Die anschließende Accuracy-Runde verwendet dieselben Trainings- und Validierungsausschnitte, denselben Seed und den unveränderten Merkmalsextraktor. Sie vergleicht den linearen Kopf über 30 Epochen mit der zusätzlichen verborgenen Schicht bei gleicher Epochenzahl und 74.759 trainierbaren Parametern. Beide Läufe nutzen die deterministische Vorverarbeitung ohne Augmentation. Dadurch lassen sich die einmal berechneten Merkmale im Arbeitsspeicher für alle Epochen wiederverwenden. Der beste Checkpoint wird anhand der Validierungs-Accuracy und bei Gleichstand anhand des Validierungsverlusts gewählt.
 
+Die Variante `camera-context` ergänzt pro Trainings- und Validierungsbeispiel zwei zentrierte Quadrate aus dem Originalbild, wo Bildgrenzen und zusätzliche Handannotationen es erlauben. Sonst wird für diese Ansicht der bestehende Ausschnitt wiederverwendet. Bei Hintergründen ohne Hand bleibt derselbe Ausschnitt für alle Ansichten erhalten. So behalten alle sieben Klassen dasselbe Gewicht. Die Auswahl erfolgt nach Accuracy über die gemischten Validierungsausschnitte. Die Trainingszeit nach der Vorbereitung der Kontextausschnitte betrug 27,8 Sekunden auf MPS. [Ausschnittvergleich](ergebnisse.md#einfluss-des-bildausschnitts)
+
 ## Dateien und Bedienung
 
 | Datei | Aufgabe |
@@ -56,6 +58,7 @@ Die anschließende Accuracy-Runde verwendet dieselben Trainings- und Validierung
 | [common.py](../gesture/common.py) | Konfiguration, Prüfsummen, Downloads und Gerätewahl |
 | [prepare.py](../gesture/prepare.py) | Index, Gruppenaufteilung, Auswahl und Wiederherstellung |
 | [data.py](../gesture/data.py) | Bildvertrag, Manifestprüfung und Dataset |
+| [context.py](../gesture/context.py), [check_roi.py](../gesture/check_roi.py) | Zusätzliche quadratische Ausschnitte und Vergleich auf denselben Bildern |
 | [model.py](../gesture/model.py) | Eingefrorene Merkmale, eigener Kopf und Checkpoint-Laden |
 | [train.py](../gesture/train.py) | Training, Protokolle, Checkpoints und Laufzeitbudget |
 | [evaluate.py](../gesture/evaluate.py) | Metriken, Vorhersagetabellen, Abbildungen und Validierungsauswahl |
@@ -68,7 +71,7 @@ Die beiden ursprünglichen Hauptläufe benötigen insgesamt etwa 115 Sekunden Tr
 
 ## Prüfungen und Grenzen
 
-Zehn automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, ein kurzer echter Trainingslauf mit Speichern/Laden ausgeführt, alle Vergleichsläufe ausgewertet und das Kamerafenster nach macOS-Freigabe vom Nutzer mit der ursprünglichen Baseline getestet.
+Elf automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, alle Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline und später mit `mlp-30` getestet.
 
 Die Bildauswertung ist personengetrennt; der Live-Test bleibt eine qualitative Nutzereinschätzung. Insbesondere die Unterscheidung von three und peace ist in der eigenen Kamera unzuverlässiger. Die Zielgröße ist ein begrenzter Prototyp, kein Nachweis zuverlässiger Erkennung aller unbekannten Handhaltungen.
 

@@ -62,9 +62,14 @@ python -m gesture.predict --camera 0
 
 Ohne `--checkpoint` wird das anhand der Validierung ausgewählte Modell aus results/selected_model.json verwendet. `--example` schneidet die Hand anhand der dokumentierten Originalannotation aus; `--image` erwartet bereits einen Handausschnitt. Eine automatische Handlokalisierung ist nicht enthalten.
 
-Der Kopf mit der höchsten Accuracy aus dem anschließenden Validierungsvergleich kann nach seinem Trainingslauf mit `python -m gesture.predict --checkpoint runs/mlp-30/best.pt --camera 0` ausprobiert werden.
+Für die Webcam ist das mit quadratischen Ausschnitten trainierte Modell der aktuelle Kandidat:
 
-Im Kamerafenster eine Hand mit etwas Rand in das grüne Rechteck halten. Für `three` Zeige-, Mittel- und Ringfinger strecken. `q` beendet das Fenster und gibt die Kamera frei. Der angezeigte Score ist ein Modellwert, keine kalibrierte Wahrscheinlichkeit korrekter Erkennung.
+```sh
+python -m gesture.train --variant camera-context --run-name camera-context-30 --epochs 30 --hidden-size 128 --selection-metric accuracy --cache-features
+python -m gesture.predict --checkpoint runs/camera-context-30/best.pt --camera 0
+```
+
+Im Kamerafenster die ganze Hand mittig ins grüne Quadrat halten. Als Ausgangspunkt füllt sie ungefähr zwei Drittel der Höhe. Für `three` Zeige-, Mittel- und Ringfinger strecken. `q` beendet das Fenster und gibt die Kamera frei. Der angezeigte Score ist ein Modellwert, keine kalibrierte Wahrscheinlichkeit korrekter Erkennung.
 
 macOS muss den Kamerazugriff für die startende Anwendung freigeben. Ein kurzer Test ohne Fenster und ohne Speicherung ist möglich:
 
@@ -87,13 +92,15 @@ Im anschließenden Vergleich mit eingefrorenem MobileNet stieg die Gesamt-Accura
 
 Im begleiteten Live-Test schätzte der Nutzer die Erkennung auf ungefähr 70 %, besonders mit Verwechslungen von `three` zu `peace`. Das ist eine qualitative Einschätzung ohne gelabelte Versuchsreihe und keine separat gemessene Webcam-Accuracy. Sie zeigt eine Grenze der Übertragung von HaGRID auf die eigene Kamera. Details: [Ergebnisbericht](docs/ergebnisse.md).
 
+Beim anschließenden Live-Versuch mit dem neuen Kopf funktionierten vor allem Faust und 5. Mit zusätzlichem Training auf quadratischen Ausschnitten stieg die Accuracy auf 178 breiten HaGRID-Ausschnitten von 18,0 % auf 59,0 %. Auf den 525 normalen Validierungsbildern erreicht das Kameramodell 82,10 %. Ein Live-Test dieses Kameramodells steht aus. [Ausschnittvergleich](docs/ergebnisse.md#einfluss-des-bildausschnitts)
+
 ## Prüfungen
 
 ```sh
 python -m pytest -q
 ```
 
-Zehn Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, eingefrorene Modellzustände, das Speichern und Laden beider Kopftypen, vergleichbare Versuche und die Wiederherstellung lokaler Ausschnitte. Training, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
+Elf Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, das Laden beider Kopftypen, die Wiederherstellung lokaler Ausschnitte und die Auswahl der quadratischen Kontexte. Training, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
 
 ## Projekt und Dokumentation
 

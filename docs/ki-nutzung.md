@@ -35,6 +35,7 @@ Nach Nutzerfeedback zu positionsabhängigen Fehlern bei 1 und 2, wechselnden Aus
 
 Auf Bitte des Nutzers schnitt Codex 20 Sekunden aus einer lokalen Bildschirmaufnahme des Kameratests und sichtete einzelne Bilder. Codex dokumentierte die vom Nutzer berichtete Verbesserung und die in der Aufnahme beobachteten Verwechslungen. Die Aufnahme und der Ausschnitt blieben lokal. [Ergebnisbericht](ergebnisse.md#einfluss-der-handposition)
 
+Nach der Freigabe „continue with that“ erzeugte Codex einen Trainingszusatzindex mit 2.062 HaGRID-Beispielen, implementierte den Sampler mit festen Klassenquoten und führte einen kontrollierten Vergleich auf MPS aus. Codex reproduzierte den Zusatzindex bytegenau, prüfte die Splits und identische Modellinitialisierung und dokumentierte die Gesamtverbesserung sowie die Verschlechterung bei 3. [Vergleich mit mehr Trainingsdaten](ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
 ## Fortführung
 
 Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.

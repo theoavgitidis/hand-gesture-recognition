@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import zipfile
+from collections import Counter
 
 import numpy as np
 import pytest
@@ -15,6 +16,7 @@ from gesture.context import CONTEXT_SQUARES, TRAIN_POSITION_SQUARES, CameraConte
 from gesture.data import ImageTransform, camera_image, padded_box, validate_manifest
 from gesture.model import GestureModel, load_checkpoint
 from gesture.prepare import background_box, restore_crops, subject_split
+from gesture.train import TrainingPoolSampler
 
 
 def manifest_fixture():
@@ -150,3 +152,19 @@ def test_camera_context_keeps_second_hands_out_and_preserves_background(tmp_path
     assert shifted.view_counts["left"] == 2
     assert shifted.view_counts["right"] == 1
     assert len(shifted) == 7 * len(rows)
+
+
+def test_training_pool_keeps_original_class_and_subtype_counts_per_epoch():
+    base = [{"label": label, "negative_type": subtype}
+            for label, subtype in (("peace", ""), ("four", ""), ("no_gesture", "other_hand"),
+                                   ("no_gesture", "background"))]
+    pool = base + [base[0]] * 4 + [base[2]] * 2
+    sampler = TrainingPoolSampler(base, pool, views_per_row=3, seed=42)
+    repeat = TrainingPoolSampler(base, pool, views_per_row=3, seed=42)
+    expected = Counter({(row["label"], row["negative_type"]): 3 for row in base})
+    for _ in range(4):
+        indices = list(sampler)
+        assert indices == list(repeat)
+        assert len(indices) == len(set(indices)) == len(sampler) == 12
+        rows = [pool[index // 3] for index in indices]
+        assert Counter((row["label"], row["negative_type"]) for row in rows) == expected

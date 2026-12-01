@@ -75,6 +75,7 @@ Die [Datensatzbewertung](datenbewertung.md) hält Eignung, Prüfgrenzen und die 
 
 Verwendet werden 3.500 Beispiele, 500 pro Klasse: 2.450 Training, 525 Validierung und 525 Test. no_gesture enthält 300 Handposen aus like/dislike/call/rock und 200 Hintergrundausschnitte.
 Die [Metadaten](../metadata/dataset_summary.json) halten die tatsächliche Auswahl, Personenaufteilung und Filterzahlen fest. Eigene Kameraaufnahmen wurden nicht als Trainingsdaten gespeichert oder ergänzt.
+Für den bestätigten Vergleich mit mehr HaGRID-Daten stehen 2.062 zusätzliche Trainingsausschnitte in einem [separaten Index](../metadata/training_expansion.csv). Die bisherigen Validierungs- und Testbilder bleiben erhalten.
 Ähnliche Ansichten derselben Pose dürfen bei einer späteren Ergänzung nicht widersprüchlich als negativ gelabelt werden.
 
 Angewandte Datenregeln und Regeln für spätere Ergänzungen:

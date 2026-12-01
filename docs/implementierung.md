@@ -52,6 +52,12 @@ Die Variante `camera-context` ergänzt pro Trainings- und Validierungsbeispiel z
 
 `camera-position` ergänzt vier Ausschnitte mit Faktor 1,35 und jeweils 10 % Versatz nach links, rechts, oben oder unten. Der Positionsvergleich verwendet diagonale Ausschnitte, die im Training nicht vorkommen, auf denselben Validierungspersonen. Dieser Lauf dauerte 62,3 Sekunden auf MPS nach Vorbereitung der Ausschnitte. [Positionsvergleich](ergebnisse.md#einfluss-der-handposition)
 
+### Mehr HaGRID-Trainingsdaten
+
+Der Zusatzindex enthält 2.062 Ausschnitte aus dem vorhandenen ZIP und führt zu einem Trainingspool von 4.512 Ausschnitten. Die vorhandenen Personen behalten ihren Split. Bisher ungenutzte Personen kommen nur hinzu, wenn ihr deterministischer Split `train` ergibt. Jeder zusätzliche Handausschnitt ist eindeutig einem neuen, per SHA-256 deduplizierten Quellbild zugeordnet. 140 Hintergrundbeispiele stammen aus weiteren Bereichen der neuen Trainingsbilder, die keine annotierte Hand überschneiden.
+
+Mit `--extra-train-manifest metadata/training_expansion.csv` zieht der Sampler pro Epoche 17.150 Ansichten aus dem zusätzlichen und dem ursprünglichen Pool. Er zieht innerhalb jeder Klasse und jedes Negativtyps ohne Zurücklegen und mischt alle ausgewählten Ansichten. Die Klasse `no_gesture` behält ihre Verteilung von 60 % anderen Handposen und 40 % Hintergründen. Batchgröße 32, 536 Updates pro Epoche, 30 Epochen, Seed, Initialisierung, Ausschnittvarianten und die Validierung auf 525 Bildern entsprechen `camera-position-30`. Der Ausgangsindex bleibt Grundlage jeder Auswertung. [Ergebnisse](ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
+
 ## Dateien und Bedienung
 
 | Datei | Aufgabe |
@@ -59,6 +65,7 @@ Die Variante `camera-context` ergänzt pro Trainings- und Validierungsbeispiel z
 | [Konfiguration](../configs/experiment.json) | Datenquelle, Klassenreihenfolge, Vorverarbeitung und Startparameter |
 | [common.py](../gesture/common.py) | Konfiguration, Prüfsummen, Downloads und Gerätewahl |
 | [prepare.py](../gesture/prepare.py) | Index, Gruppenaufteilung, Auswahl und Wiederherstellung |
+| [expand.py](../gesture/expand.py) | Trainingsbilder aus dem vorhandenen Archiv ergänzen |
 | [data.py](../gesture/data.py) | Bildvertrag, Manifestprüfung und Dataset |
 | [context.py](../gesture/context.py), [check_roi.py](../gesture/check_roi.py) | Zusätzliche quadratische Ausschnitte und Vergleich auf denselben Bildern |
 | [model.py](../gesture/model.py) | Eingefrorene Merkmale, eigener Kopf und Checkpoint-Laden |
@@ -73,7 +80,7 @@ Die beiden ursprünglichen Hauptläufe benötigen insgesamt etwa 115 Sekunden Tr
 
 ## Prüfungen und Grenzen
 
-Elf automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, alle Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
+Zwölf automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, alle Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
 
 Die Bildauswertung ist personengetrennt; der Live-Test bleibt eine qualitative Nutzereinschätzung. Insbesondere die Unterscheidung von three und peace ist in der eigenen Kamera unzuverlässiger. Die Zielgröße ist ein begrenzter Prototyp, kein Nachweis zuverlässiger Erkennung aller unbekannten Handhaltungen.
 

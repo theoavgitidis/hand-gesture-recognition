@@ -1,0 +1,22 @@
+{
+  "base_manifest_sha256": "abb5bd15fa1e05d300b0f61e1177f68d6e01da2052f6938f0ba64789faef1ad2",
+  "expansion_sha256": "49aa38a977ada2f208ed19a4fc09212a0e8a286c9a39f385ed11db6000f135f1",
+  "archive_sha256": "575efb79315ee0de1415bbbacb0ded975ad156cb7c43b1538f27a91c29134861",
+  "seed": 42,
+  "additional_samples": 2062,
+  "additional_class_counts": {
+    "fist": 211,
+    "one": 47,
+    "peace": 206,
+    "three": 164,
+    "four": 407,
+    "palm": 677,
+    "no_gesture": 350
+  },
+  "additional_negative_subtypes": {
+    "other_hand": 210,
+    "background": 140
+  },
+  "additional_source_images": 1922,
+  "additional_people": 688
+}

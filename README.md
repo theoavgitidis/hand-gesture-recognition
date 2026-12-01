@@ -52,6 +52,13 @@ python -m gesture.evaluate --checkpoint runs/linear-30/best.pt --split val
 python -m gesture.evaluate --checkpoint runs/mlp-30/best.pt --split val
 ```
 
+Der [Vergleich mit mehr HaGRID-Trainingsdaten](docs/ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten) verwendet den zusätzlichen Trainingsindex und dieselben Validierungsbilder wie `camera-position-30`:
+
+```sh
+python -m gesture.train --variant camera-position --run-name camera-position-expanded-30 --epochs 30 --hidden-size 128 --selection-metric accuracy --cache-features --extra-train-manifest metadata/training_expansion.csv
+python -m gesture.evaluate --checkpoint runs/camera-position-expanded-30/best.pt --split val
+```
+
 ## Bilder und Kamera
 
 ```sh
@@ -97,13 +104,15 @@ Beim anschließenden Live-Versuch mit dem neuen Kopf funktionierten vor allem Fa
 
 Das zusätzliche Training mit verschobenen Ausschnitten steigerte die Accuracy auf diagonal verschobenen HaGRID-Ausschnitten von 64,6 % auf 68,9 %. Die Verwechslung von 4 mit 5 trat seltener auf. Der Nutzer berichtete im anschließenden Live-Test von einer deutlichen Verbesserung. In der Aufnahme sind vereinzelte Verwechslungen weiter sichtbar. [Positionsvergleich](docs/ergebnisse.md#einfluss-der-handposition)
 
+Mit 2.062 zusätzlichen HaGRID-Trainingsbeispielen stieg die Gesamt-Accuracy bei gleichem Updatebudget von 81,71 % auf 83,24 %. Die Erkennung von 3 verschlechterte sich auf den normalen Validierungsbildern. Die Webcam-Ergebnisse oben beziehen sich auf den ursprünglichen Positionslauf. [Vergleich mit mehr Trainingsdaten](docs/ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
+
 ## Prüfungen
 
 ```sh
 python -m pytest -q
 ```
 
-Elf Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, das Laden beider Kopftypen, die Wiederherstellung lokaler Ausschnitte und die Auswahl der quadratischen Kontexte. Training, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
+Zwölf Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, das Laden beider Kopftypen, die Auswahl der quadratischen Kontexte und die Verteilung der Trainingsansichten pro Epoche. Training, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
 
 ## Projekt und Dokumentation
 

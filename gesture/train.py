@@ -6,15 +6,46 @@ import json
 import platform
 import sys
 import time
+from collections import Counter, defaultdict
 
 import torch
 from sklearn.metrics import accuracy_score, f1_score
-from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.data import DataLoader, Sampler, TensorDataset
 
 from .common import choose_device, load_config, project_path, set_seed, sha256_file, write_json
 from .context import CONTEXT_SQUARES, TRAIN_POSITION_SQUARES, CameraContextDataset
 from .data import GestureDataset, load_manifest, validate_manifest
 from .model import GestureModel
+
+
+class TrainingPoolSampler(Sampler):
+    """Draw the original per-class and negative-subtype quotas each epoch."""
+
+    def __init__(self, base_rows, pool_rows, views_per_row, seed):
+        counts = Counter((row["label"], row["negative_type"]) for row in base_rows)
+        self.quotas = {group: count * views_per_row for group, count in counts.items()}
+        self.groups = defaultdict(list)
+        for index, row in enumerate(pool_rows):
+            start = index * views_per_row
+            self.groups[(row["label"], row["negative_type"])].extend(range(start, start + views_per_row))
+        if self.groups.keys() != self.quotas.keys() or any(
+            len(self.groups[group]) < quota for group, quota in self.quotas.items()
+        ):
+            raise ValueError("Training pool must cover the original class and subtype quotas")
+        self.generator = torch.Generator().manual_seed(seed)
+        self.seen = set()
+
+    def __len__(self):
+        return sum(self.quotas.values())
+
+    def __iter__(self):
+        selected = []
+        for group, quota in self.quotas.items():
+            indices = self.groups[group]
+            take = torch.randperm(len(indices), generator=self.generator)[:quota].tolist()
+            selected.extend(indices[index] for index in take)
+        self.seen.update(selected)
+        return iter([selected[index] for index in torch.randperm(len(selected), generator=self.generator).tolist()])
 
 
 def run_epoch(model, loader, device, optimizer=None, deadline=float("inf"), cached_features=False):
@@ -78,6 +109,16 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
         archive = project_path(config["dataset"]["archive"])
         if sha256_file(archive) != config["dataset"]["archive_sha256"]:
             raise ValueError("Source archive differs from the pinned dataset")
+    extra_path = settings.get("extra_train_manifest")
+    extra, extra_digest = [], None
+    if extra_path:
+        if camera_squares is None or smoke:
+            raise ValueError("Extra training rows require a full camera variant run")
+        extra = load_manifest(extra_path)
+        if not extra or any(row["split"] != "train" for row in extra):
+            raise ValueError("The expansion must contain only additional training rows")
+        validate_manifest(rows + extra, config["classes"])
+        extra_digest = sha256_file(project_path(extra_path))
     name = run_name or (f"smoke-{variant}" if smoke else variant)
     if not name or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for char in name):
         raise ValueError("Run name must contain only letters, digits, '-' and '_'")
@@ -94,16 +135,22 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
     initial_head_sha = hashlib.sha256(b"".join(value.detach().cpu().numpy().tobytes() for value in model.head.state_dict().values())).hexdigest()
     loaders = {}
     context_counts = {}
+    pool_sampler = None
     for split in ("train", "val"):
         selected = [row for row in rows if row["split"] == split]
         if smoke:
             selected = [row for label in config["classes"] for row in [r for r in selected if r["label"] == label][:2]]
+        sampler = None
+        if extra and split == "train":
+            pool = selected + extra
+            pool_sampler = sampler = TrainingPoolSampler(selected, pool, len(camera_squares) + 1, config["seed"])
+            selected = pool
         if camera_squares is not None:
             data = CameraContextDataset(archive, selected, config["classes"], config["preprocessing"], camera_squares)
             context_counts[split] = data.view_counts
         else:
             data = GestureDataset(selected, config["classes"], config["preprocessing"], augment=variant == "augmentation" and split == "train")
-        loaders[split] = DataLoader(data, batch_size=settings["batch_size"], shuffle=split == "train",
+        loaders[split] = DataLoader(data, batch_size=settings["batch_size"], shuffle=split == "train" and sampler is None, sampler=sampler,
                                     num_workers=settings["num_workers"], generator=torch.Generator().manual_seed(config["seed"]))
     optimizer = torch.optim.AdamW(model.head.parameters(), lr=settings["learning_rate"], weight_decay=settings["weight_decay"])
     budget_path = project_path(config["paths"]["runs"]) / "training_budget.json"
@@ -123,12 +170,20 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
                 "config": config, "selection_metric": selection_metric}
     if context_counts:
         metadata["context_crops"] = {"squares": camera_squares, "views_before_fallback": context_counts}
+    if pool_sampler is not None:
+        metadata["training_expansion"] = {
+            "manifest_sha256": extra_digest, "additional_rows": len(extra),
+            "pool_views": len(loaders["train"].dataset), "views_per_epoch": len(pool_sampler),
+            "optimizer_steps_per_epoch": len(loaders["train"]),
+        }
     print(json.dumps({"run": name, "device": str(device), "train_samples": len(loaders["train"].dataset), "val_samples": len(loaders["val"].dataset), "trainable_parameters": metadata["trainable_parameters"]}), flush=True)
     try:
         if cache_features:
             for split, loader in loaders.items():
                 data = cache_embeddings(model, loader.dataset, settings["batch_size"], device, deadline)
-                loaders[split] = DataLoader(data, batch_size=settings["batch_size"], shuffle=split == "train",
+                sampler = pool_sampler if split == "train" else None
+                loaders[split] = DataLoader(data, batch_size=settings["batch_size"],
+                                            shuffle=split == "train" and sampler is None, sampler=sampler,
                                             generator=loader.generator)
         for epoch in range(1, epochs + 1):
             epoch_start = time.monotonic()
@@ -145,11 +200,15 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
                 checkpoint = {"format_version": 1, "state_dict": {key: value.detach().cpu() for key, value in model.state_dict().items()},
                               "classes": config["classes"], "preprocessing": config["preprocessing"], "config": config,
                               "manifest_sha256": digest, "run_name": name, "variant": variant, "best_epoch": epoch}
+                if extra_digest:
+                    checkpoint["extra_train_manifest_sha256"] = extra_digest
                 torch.save(checkpoint, run_dir / "best.pt")
             with (result_dir / "history.csv").open("w", newline="") as handle:
                 writer = csv.DictWriter(handle, fieldnames=list(record), lineterminator="\n")
                 writer.writeheader()
                 writer.writerows(history)
+            if pool_sampler is not None:
+                metadata["training_expansion"]["views_encountered"] = len(pool_sampler.seen)
             write_json(result_dir / "training.json", {**metadata, "epochs_completed": epoch, "training_seconds": time.monotonic() - start})
             print(json.dumps(record), flush=True)
     finally:
@@ -170,6 +229,7 @@ def main():
     parser.add_argument("--hidden-size", type=int, help="Width of an optional hidden layer in the classifier")
     parser.add_argument("--selection-metric", choices=("accuracy", "macro_f1"))
     parser.add_argument("--cache-features", action="store_true", help="Extract frozen features once for deterministic images")
+    parser.add_argument("--extra-train-manifest", help="Draw the original class quotas from a larger, training-only pool")
     parser.add_argument("--smoke", action="store_true", help="One small train/validation epoch, stored separately")
     args = parser.parse_args()
     config = load_config(args.config)
@@ -181,6 +241,8 @@ def main():
         config["training"]["selection_metric"] = args.selection_metric
     if args.cache_features:
         config["training"]["cache_features"] = True
+    if args.extra_train_manifest:
+        config["training"]["extra_train_manifest"] = args.extra_train_manifest
     print(train(config, args.variant, args.device, args.run_name, args.smoke))
 
 

@@ -20,5 +20,6 @@ Offene technische Vorschläge stehen im [Projektplan](planung.md).
 | D15 | Baseline für die Kamera verwenden. | Höherer Validierungs-Macro-F1; Auswahl vor Verwendung der Testwerte. |
 | D16 | Bildtestmetriken und qualitativen Live-Eindruck getrennt berichten. | Nutzer schätzt Webcam-Erkennung auf etwa 70 % und nennt insbesondere three → peace. Keine gelabelte Live-Versuchsreihe vorhanden. |
 | D17 | Zuerst die Gesamt-Accuracy mit eingefrorenem MobileNet verbessern. Ein mögliches Fine-Tuning folgt danach als eigenes Experiment. | Vom Nutzer festgelegte Reihenfolge. Die erste Runde vergleicht Klassifikationsköpfe anhand der Gesamt-Accuracy auf der Validierung. [Ergebnisse](ergebnisse.md) |
+| D18 | Einen kontrollierten Versuch mit mehr HaGRID-Trainingsdaten vor dem Fine-Tuning durchführen. | Vom Nutzer bestätigt. Referenz ist `camera-position-30`. Die Validierungsbilder und das Updatebudget sind in beiden Läufen identisch. [Versuchsaufbau](implementierung.md#mehr-hagrid-trainingsdaten) |
 
 Die [Umsetzung](implementierung.md) und [Ergebnisse](ergebnisse.md) sind dokumentiert. Das vierseitige Paper und die formalen Abgabedaten stehen noch aus.

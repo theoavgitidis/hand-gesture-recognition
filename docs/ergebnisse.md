@@ -90,6 +90,22 @@ python -m gesture.check_roi --positions --checkpoint runs/camera-context-30/best
 
 [Positionsvergleich](../results/position_check.json) und [Validierungsmetriken](../results/camera-position-30/val/metrics.json).
 
+## Vergleich mit mehr HaGRID-Trainingsdaten
+
+Der Trainingspool stieg von 2.450 auf 4.512 Beispiele und umfasst 688 zusätzliche Personen. Beide Läufe verwendeten dieselbe Kopfinitialisierung, sieben Ausschnittvarianten, feste Validierung und 536 Optimiererschritte pro Epoche über 30 Epochen. Die zusätzlichen Trainingsansichten wurden mit festen Klassenquoten pro Epoche gezogen. Im Lauf kamen alle 31.584 Ansichten des größeren Pools mindestens einmal vor. MobileNet blieb eingefroren.
+
+| Validierung | `camera-position-30` | `camera-position-expanded-30` |
+| --- | ---: | ---: |
+| Normale Ausschnitte aller sieben Klassen (525 Bilder) | 429 / 525 · 81,71 % | 437 / 525 · **83,24 %** |
+| Macro-F1 auf denselben 525 Bildern | 0,8170 | **0,8301** |
+| Gemischte Kameraansichten zur Checkpoint-Auswahl (3.675 Ansichten) | 75,89 % | **78,20 %** |
+| Diagonal verschobene Ausschnitte (816 Ansichten) | 562 / 816 · 68,87 % | 588 / 816 · **72,06 %** |
+| Weite Quadrate (178 Bilder) | 110 / 178 · 61,80 % | 116 / 178 · **65,17 %** |
+
+Auf den normalen Ausschnitten sank die Zahl richtig erkannter Dreien von 56 auf 45 von 75. Die 4 stieg von 51 auf 55 und die 5 von 64 auf 72. Bei diagonal verschobenen Ansichten wurde 4 in 31 statt 34 von 156 Fällen als 5 erkannt. Die Vorhersagen unterschieden sich in 21,3 % statt 24,0 % der Fälle von denen auf dem jeweiligen zentrierten Ausschnitt. Bei den engen Quadraten sank die Accuracy von 83,15 % auf 80,90 %. Die Bildvarianten stammen von bereits verwendeten Validierungspersonen. Die Beobachtungen beruhen auf einem Seed. Eine Webcam-Messung mit dem erweiterten Lauf und ein neuer unabhängiger Test stehen aus.
+
+Der beste neue Checkpoint stammt aus Epoche 17. Der Lauf dauerte nach der Vorbereitung der Ausschnitte knapp 90 Sekunden auf MPS. [Trainingsprotokoll](../results/camera-position-expanded-30/training.json), [normale Validierung](../results/camera-position-expanded-30/val/metrics.json), [Positionsvergleich](../results/data_expansion_position_check.json) und [Ausschnittvergleich](../results/data_expansion_roi_check.json).
+
 ## Nachweise und Reproduktion
 
 - [Vergleichstabelle](../results/comparison.csv) und [Validierungsauswahl](../results/selected_model.json)

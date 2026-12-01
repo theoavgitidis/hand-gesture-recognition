@@ -6,17 +6,20 @@ Alle nachfolgend ausdrücklich als Vorschlag gekennzeichneten Punkte sind noch o
 
 ## Ziel und Grenzen
 
-Zählen ausgestreckter Finger einer Hand mit den Ausgaben 0–5 und einer Auffangklasse.
-Die Fingerkombination soll die Zahl nicht verändern: Daumen-hoch und ausgestreckter Zeigefinger zählen jeweils als 1.
-Eine Beschränkung auf eine feste Pose pro Zahl ist ausdrücklich nicht gewünscht.
-Vor der Annotation müssen Regeln für teilweise gebeugte Finger, Verdeckung und schwer beurteilbare Ansichten festgelegt werden.
-Beliebige Fingerkombinationen sind das Anwendungsziel; ihre vollständige Abdeckung und zuverlässige Erkennung sind noch nicht nachgewiesen.
+Erkennung von sechs festen statischen HaGRID-Posen einer Hand und einer Auffangklasse.
+Die Anzeigen Faust/0 und 1–5 bezeichnen die jeweiligen Zielgesten. Andere Fingerkombinationen derselben Fingerzahl werden nicht automatisch gleichgesetzt.
+Die [Gestenübersicht](gesten.md) enthält für jede Klasse ein unverändertes HaGRID-Originalbild als Referenz.
+Skalierung, Position und Beleuchtung dürfen variieren; die gewählte Handpose bleibt das Klassenziel.
 
 | Klasse | Bedeutung |
 | --- | --- |
-| fist / 0 | Hand mit 0 ausgestreckten Fingern, einschließlich geschlossener Faust |
-| 1 bis 5 | Anzahl ausgestreckter Finger, unabhängig davon, welche Finger ausgestreckt sind |
-| no_gesture | Keine Hand oder eine nach den noch festzulegenden Regeln nicht bewertbare Handansicht |
+| fist / Faust / 0 | Geschlossene Faust |
+| one / 1 | Zeigefinger ausgestreckt, übrige Finger gebeugt |
+| peace / 2 | Zeige- und Mittelfinger als V ausgestreckt |
+| three / 3 | Zeige-, Mittel- und Ringfinger ausgestreckt; Daumen und kleiner Finger gebeugt |
+| four / 4 | Vier lange Finger ausgestreckt; Daumen gebeugt |
+| palm / 5 | Offene Handfläche mit fünf gespreizten Fingern |
+| no_gesture | Andere Handhaltung außerhalb der Zielposen oder keine Hand im ausgewerteten Bildbereich |
 
 no_gesture ist eine reguläre Klasse. Eine geringe Modellkonfidenz allein ersetzt keine Trainingsbeispiele dieser Klasse.
 
@@ -57,46 +60,42 @@ Es soll nur ein zentraler Einflussfaktor untersucht werden.
 
 Mögliche Forschungsfrage, noch nicht beschlossen:
 
-> Welchen Einfluss hat Datenaugmentation auf die Erkennung der Fingerzahlen 0–5 und no_gesture bei unbekannten Personen und unterschiedlichen Fingerkombinationen?
-
-Übliche Bildaugmentation erzeugt keine neuen Fingerkombinationen. Die Daten müssen die Kombinationen selbst ausreichend abdecken; das ist vor dem Training zu prüfen.
+> Welchen Einfluss hat Datenaugmentation auf die Erkennung von sechs statischen HaGRID-Gesten und no_gesture bei unbekannten Personen?
 
 Vorgeschlagene Demo: Mac-Kamera, ausgewerteten Bildbereich anzeigen und pro Bild die Klasse samt Modellkonfidenz einblenden.
 Die Demo ergänzt die Auswertung auf einem festen Testdatensatz; Ergebnisse werden nicht allein aus einer Live-Vorführung abgeleitet.
 
 Für das aktuelle Zeitbudget sind umfangreiche Modellsuchen, eigene Objektdetektoren und dynamische Gesten keine eingeplanten Arbeitspakete.
 
-## Datenplanung: Auswahl offen
+## Datenplanung: HaGRID festgelegt
 
-Die [kritische Datensatzbewertung](datenbewertung.md) empfiehlt HaGRID nur als ergänzungsbedürftige Datenbasis für das präzisierte Fingerzählen.
-Ein konkret geprüfter, praktikabler Kandidat ist [cj-mills/hagrid-sample-30k-384p](https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p): rund 1 GB, mit Handboxen und Personenkennungen im ZIP-Archiv.
-Die komplette HaGRID-Version ist für das Zeitbudget ungeeignet.
+Verwendet wird der geprüfte Ausschnitt [cj-mills/hagrid-sample-30k-384p](https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p), Revision `40b00da827c57b98efb5bc73f5abf49307c713d4`: rund 1 GB, mit Handboxen und Personenkennungen im ZIP-Archiv.
+Die sechs positiven Quelllabels werden direkt übernommen; die numerischen Anzeigen erfordern keine neue Fingerzählannotation.
+Die [Datensatzbewertung](datenbewertung.md) hält Eignung, Prüfgrenzen und die noch nötige Ergänzung der Auffangklasse fest.
 
-Vorgeschlagen wird eine kleine Auswahl mit neuer Zuordnung der Gestenlabels zu Fingerzahlen, ergänzt um fehlende Kombinationen und eigene Kamerabilder aller Klassen.
-Das frühere Schema „one = 1, peace = 2, Rest = no_gesture“ ist für unsere Aufgabe unvollständig: Beispielsweise müssen auch Daumen-hoch und andere zählbare Gesten die richtige Zahl erhalten.
-HaGRIDs ursprüngliches no_gesture darf ebenfalls nicht pauschal übernommen werden, weil solche Hände für unsere Zählaufgabe durchaus bewertbar sein können.
-Hintergrundbilder ohne Hand müssen zusätzlich enthalten sein.
-
-Die Dateiauswahl, das konkrete Mapping und der Umfang eigener Aufnahmen bleiben offen. Alle Detailbefunde, Alternativen und Quellen stehen in der Datensatzbewertung.
+no_gesture benötigt geeignete andere Handhaltungen und Bilder ohne Hand. HaGRIDs entsprechende Handboxen sowie eindeutig andere Gesten kommen als Negativbeispiele infrage; die endgültige Auswahl bleibt offen.
+Ähnliche Ansichten derselben Pose dürfen nicht durch pauschale Zuordnung aller übrigen Ordner widersprüchlich als negativ gelabelt werden.
+Eigene Kamerabilder aller Klassen werden als Ergänzung und Praxistest vorgeschlagen.
 
 Vorgeschlagene Datenregeln:
 
-- Kleine, möglichst ausgewogene Auswahl pro Fingerzahl; zusätzlich die tatsächlich vorkommenden Fingerkombinationen erfassen.
-- Keine zählbaren anderen Handgesten als no_gesture labeln. Regeln für unbewertbare Handansichten vorab festlegen.
-- Unbewertbare Handansichten und Bilder ohne Hand innerhalb von no_gesture getrennt zählen und auswerten.
+- Kleine, möglichst ausgewogene Auswahl pro Zielklasse; Originalannotation pro Hand verwenden.
+- Keine pauschale Übernahme von Ordnerlabels für alle Hände im Bild. Unklare, abgeschnittene oder zu kleine Hände prüfen und gegebenenfalls ausschließen.
+- Andere Handhaltungen und Bilder ohne Hand innerhalb von no_gesture getrennt zählen und auswerten.
 - Bei eigenen Aufnahmen mehrere Hintergründe und getrennte Aufnahmesitzungen berücksichtigen.
 - Personen und zusammengehörige Aufnahmeserien vor dem Erzeugen von Ausschnitten auf Splits verteilen. Keine zufällige Aufteilung benachbarter Videoframes.
 - Training, Validierung und Test festhalten; den Testdatensatz nicht zur Modellwahl verwenden.
 - Ausschnitt, Farbraum, Größe und Normalisierung bei Training und Kamera identisch behandeln.
 - Ein Modell auf Handausschnitten auch auf vergleichbaren Kameraregionen prüfen; unterschiedliche Bildausschnitte als mögliche Fehlerquelle dokumentieren.
 - Eigene Kamerabilder in allen Klassen verwenden, damit die Datenquelle nicht zum Ersatzmerkmal für no_gesture wird.
+- Die bereits visuell geprüften Dokumentationsbilder und ihre Personen nicht als unangetasteten finalen Test verwenden; ihre Kennungen stehen im Quellenmanifest der Gestenübersicht.
 
 ## Vorgeschlagene Auswertung
 
 - Accuracy und Macro-F1 auf dem festen Testdatensatz.
 - Confusion-Matrix für alle sieben Klassen.
-- Zusätzlich Fehler bei no_gesture nach „unbewertbare Handansicht“ und „keine Hand“ betrachten.
-- Verschiedene Fingerkombinationen gezielt testen, einschließlich Daumen-hoch als 1. Keine allgemeine Kombinationserkennung allein aus Tests auf Standardzählposen ableiten.
+- Zusätzlich Fehler bei no_gesture nach „andere Handhaltung“ und „keine Hand“ betrachten.
+- Die sechs festgelegten Posen und klare Gegenbeispiele wie Daumen-hoch gezielt testen.
 - Basiskonfiguration und Augmentationsvariante mit demselben Split und gleicher Trainingskonfiguration vergleichen; zufällige Startwerte dokumentieren.
 - Wenige typische Fehlerbilder und Grenzen erklären.
 - Kamerademo als ergänzender Praxistest; Laufzeit/FPS nur berichten, wenn tatsächlich gemessen.
@@ -133,9 +132,9 @@ Die Verteilung ist ein Schreibbudget, keine zusätzliche Formatvorgabe des Dozen
 
 ## Nächste Schritte der Planung
 
-1. Zählregeln für uneindeutige Fingerstellungen und unbewertbare Ansichten festlegen.
-2. Empfohlene Datenquelle, Kombinationenabdeckung und Ergänzung durch eigene Aufnahmen festlegen.
-3. Modellansatz, Vergleichsexperiment und Rolle der Kamerademo festlegen.
+1. Konkreten Modellansatz und ein Vergleichsexperiment festlegen.
+2. Umfang der Daten, geeignete no_gesture-Beispiele und Ergänzung durch eigene Aufnahmen festlegen.
+3. Rolle und einfacher Ablauf der Kamerademo festlegen.
 4. Verfügbare Trainingshardware, Teamdaten und verbindliche Moodle-Frist ergänzen.
 5. Erst anschließend die Umsetzung beginnen.
 

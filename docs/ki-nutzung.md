@@ -1,0 +1,26 @@
+# Protokoll zur KI-Nutzung
+
+Stand: 01.12.2026.
+
+Dieses Protokoll hält tatsächlich erfolgte Unterstützung für die spätere Erklärung zur KI-Nutzung fest.
+Es ersetzt nicht die vom Kurs vorgeschriebene Vorlage und behauptet keine abschließende Prüfung durch die Studierenden.
+
+Werkzeug: Codex von OpenAI. Die genaue eingesetzte Modellkennung wurde nicht gesondert erfasst und darf nicht nachträglich geraten werden.
+Die folgenden Gesprächsinhalte stammen aus dem Projektchat vom 01.12.2026.
+
+| Schritt | Nutzereingabe / Anlass | KI-Unterstützung und betroffene Inhalte | Status der fachlichen Prüfung |
+| --- | --- | --- | --- |
+| Datensatzsuche | „wir wollen ein dataset mit fist, no fist, 1, 2, 3, 4, 5 (fingers). gibt es welche“; Zeichensetzung gekürzt | Webrecherche zu HaGRID und Fingers; Vorschläge zu Klassenmapping und Überschneidung von no fist mit Fingerzahlen | Autorenquellen gesichtet; konkrete Datenversion, Beispiele und endgültiges Mapping noch nicht geprüft |
+| Eignung für das Abschlussprojekt | Nachfrage, ob die Idee zum Abschlussprojekt passt | Aufgabenstellung gelesen; Abgleich mit Anforderungen; Vorschläge zu Forschungsfrage, Modellen und Auswertung | Beide Seiten der Aufgabenstellung durch Textextraktion und Seitenansicht geprüft; Vorschläge nicht als Beschlüsse gewertet |
+| Mac-Kamera | Nachfrage zu Tests und Live-Erkennung | Konzept erläutert: Videobilder vorverarbeiten und fortlaufend klassifizieren; feste Bildregion als einfache Möglichkeit vorgeschlagen | Technische Umsetzung noch nicht getestet |
+| Repositoryname | Wunsch nach einfachem, technischem Namen | hand-gesture-recognition vorgeschlagen | Vom Nutzer durch Anlage und Benennung des Repositorys übernommen |
+| Planung und Dokumentation | Auftrag, Entscheidungen und Code im Repository zu pflegen; Klarstellungen zu no_gesture, Zeitbudget, veralteter Dokumentation und vierseitigem Paper | README, Projektplan, aktuelle Entscheidungen, Arbeitsregeln und dieses Protokoll entworfen; Implementierungs- und Trainingsvorschläge als offen markiert | Anforderungen und Nutzervorgaben abgeglichen; noch keine Implementierung oder experimentellen Ergebnisse |
+
+Die Studierenden müssen die Inhalte fachlich nachvollziehen, selbst prüfen und für die Abgabe verantworten.
+Eine ausdrückliche fachliche Freigabe der Planungsdokumente liegt bislang nicht vor.
+
+## Fortführung
+
+Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.
+Für Modelltraining und Ergebnisanalyse später insbesondere festhalten, welche Skripte und Auswertungen KI-unterstützt entstanden sind.
+Eine genaue Modellkennung ergänzen, falls sie zuverlässig verfügbar ist.

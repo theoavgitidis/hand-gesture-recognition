@@ -33,7 +33,7 @@ Auf denselben 525 Validierungsbildern mit je 75 Bildern pro Klasse verbessert si
 
 Der längere lineare Lauf verwendet dieselbe Kopfinitialisierung wie die ursprüngliche Baseline und erreicht in Epoche 10 dieselbe Accuracy. Die Werte aller 240 MobileNet-Tensoren sind in den drei verglichenen Checkpoints identisch. Das Training der beiden neuen Läufe dauert zusammen 29,64 Sekunden auf MPS einschließlich Merkmalsextraktion und Validierung.
 
-Mit der zusätzlichen Schicht steigen die korrekten Vorhersagen für `peace` von 44 auf 59 und für `three` von 45 auf 54. Bei `four` sinken sie von 54 auf 50. In der letzten Epoche liegt die Validierungs-Accuracy bei 81,14 %, während die Trainings-Accuracy weiter gestiegen ist. Der Checkpoint aus Epoche 20 ist der Kandidat für das anschließende Fine-Tuning.
+Mit der zusätzlichen Schicht steigen die korrekten Vorhersagen für `peace` von 44 auf 59 und für `three` von 45 auf 54. Bei `four` sinken sie von 54 auf 50. In der letzten Epoche liegt die Validierungs-Accuracy bei 81,14 %, während die Trainings-Accuracy weiter gestiegen ist. Der beste Checkpoint dieses Laufs stammt aus Epoche 20.
 
 Die drei Werte stammen aus der Validierung. Die beiden neuen Modelle wurden auf diesem Split ausgewählt und mit einem Seed trainiert. Ein unabhängiger Bildtest und ein quantitativer Webcam-Test für den neuen Kopf stehen aus.
 
@@ -120,7 +120,7 @@ Nach dem Live-Feedback wurde der erweiterte Lauf mit denselben Einstellungen wie
 | 3 korrekt, weite Quadrate | 6 / 17 | 5 / 17 | 9 / 17 |
 | 4 als 5, diagonal verschobene Ausschnitte | 34 / 156 | 31 / 156 | 24 / 156 |
 
-Auf den normalen Ausschnitten wurde 3 in 12 statt 19 Fällen als 2 erkannt. Im ursprünglichen Positionslauf waren es 8. Das Ergebnis ist explorativ und beruht auf einem Seed und denselben Validierungsbildern. Der neue Checkpoint aus Epoche 6 kommt für einen weiteren Kameraversuch infrage. Der ursprüngliche Positionslauf ist weiterhin der bereits erprobte Stand für die Demo.
+Auf den normalen Ausschnitten wurde 3 in 12 statt 19 Fällen als 2 erkannt. Im ursprünglichen Positionslauf waren es 8. Das Ergebnis ist explorativ und beruht auf einem Seed und denselben Validierungsbildern. Im anschließenden Live-Versuch mit dem Checkpoint aus Epoche 6 wurde 3 laut Nutzer wesentlich häufiger erkannt, während der Gesamteindruck etwas schlechter ausfiel. Die Vergleichsversion wurde für diesen Eindruck nicht ausdrücklich benannt. Für die endgültige Modellauswahl fehlen gelabelte Versuche. Der ursprüngliche Positionslauf bleibt der erprobte Stand für die Demo.
 
 ```sh
 python -m gesture.train --variant camera-position --run-name camera-position-expanded-without-extra-three-30 --epochs 30 --hidden-size 128 --selection-metric accuracy --cache-features --extra-train-manifest metadata/training_expansion.csv --exclude-extra-class three

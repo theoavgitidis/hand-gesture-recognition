@@ -76,7 +76,7 @@ Die [Datensatzbewertung](datenbewertung.md) hält Eignung, Prüfgrenzen und die 
 Verwendet werden 3.500 Beispiele, 500 pro Klasse: 2.450 Training, 525 Validierung und 525 Test. no_gesture enthält 300 Handposen aus like/dislike/call/rock und 200 Hintergrundausschnitte.
 Die [Metadaten](../metadata/dataset_summary.json) halten die tatsächliche Auswahl, Personenaufteilung und Filterzahlen fest. Eigene Kameraaufnahmen wurden nicht als Trainingsdaten gespeichert oder ergänzt.
 Für den bestätigten Vergleich mit mehr HaGRID-Daten stehen 2.062 zusätzliche Trainingsausschnitte in einem [separaten Index](../metadata/training_expansion.csv). Die bisherigen Validierungs- und Testbilder bleiben erhalten.
-Der erweiterte Lauf erreichte eine höhere Gesamt-Accuracy. Im Live-Versuch meldete der Nutzer einen Ausfall der Erkennung von 3. Ein Gegenversuch mit den ursprünglichen Dreierbeispielen verbesserte die Erkennung auf verschobenen Validierungsbildern. Für den neuen Checkpoint steht der Live-Versuch aus. [Vergleich](ergebnisse.md#zusatzdaten-ohne-neue-dreierbeispiele)
+Der erweiterte Lauf erreichte eine höhere Gesamt-Accuracy. Im Live-Versuch meldete der Nutzer einen Ausfall der Erkennung von 3. Ein Gegenversuch mit den ursprünglichen Dreierbeispielen verbesserte die Erkennung auf verschobenen Validierungsbildern. Im Live-Versuch erkannte er 3 laut Nutzer wesentlich häufiger, bei etwas schlechterem Gesamteindruck. [Vergleich](ergebnisse.md#zusatzdaten-ohne-neue-dreierbeispiele)
 Ähnliche Ansichten derselben Pose dürfen bei einer späteren Ergänzung nicht widersprüchlich als negativ gelabelt werden.
 
 Angewandte Datenregeln und Regeln für spätere Ergänzungen:
@@ -109,6 +109,12 @@ Die Baseline erreicht 81,33 % Test-Accuracy und 0,8130 Macro-F1; die Augmentatio
 Der ursprüngliche Budgetrahmen umfasst insgesamt 5 Stunden aktive Planung/Umsetzung/Auswertung und 3 Stunden für das Paper. Bereits geleistete Arbeit ist darin enthalten; eine vollständige aktive Zeiterfassung wurde nicht geführt.
 Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS; einschließlich separatem Kurzlauf etwa 118 Sekunden. Diese Laufzeiten ersetzen keine Erfassung der aktiven Projektarbeit. Die Obergrenze zusätzlicher Trainingszeit bleibt 16 Stunden.
 Die Verbesserung der Gesamt-Accuracy beginnt mit dem Klassifikationskopf bei eingefrorenem MobileNet. Fine-Tuning ist der darauffolgende Versuch. Trainingszeiten und Validierungsergebnisse stehen im [Ergebnisbericht](ergebnisse.md). Für das Paper bleibt das ursprüngliche Schreibbudget eingeplant.
+
+## Vorschlag für die nächsten technischen Schritte
+
+1. `camera-position-30` und `camera-position-expanded-without-extra-three-30` auf denselben gelabelten Webcam-Versuchen vergleichen. Zehn unabhängig angesetzte Versuche pro Klasse ergeben 70 gemeinsame Testmomente. Die Klasse `no_gesture` enthält leere Ausschnitte und andere Handhaltungen. Pro Versuch wird ein festgelegter Zeitpunkt nach Beginn der Pose ausgewertet. Für die Modellauswahl Gesamt-Accuracy, Recall von 3 und die Anzahl der Verwechslungen 4 → 5 berücksichtigen.
+2. Einen Fine-Tuning-Lauf vom ausgewählten Checkpoint starten. Die letzten ein bis zwei MobileNet-Blöcke mit kleiner Lernrate trainieren und dabei Trainingsdaten, Ausschnitte und Validierung unverändert verwenden. Den neuen Checkpoint mit der Ausgangsversion vergleichen. Die Erkennung von 3 wird bei der Auswahl berücksichtigt.
+3. Beide Modelle vor der Abgabe auf einer neuen Webcam-Serie prüfen, idealerweise mit einer weiteren Person. Für einen unabhängigen Bildvergleich bisher ungenutzte HaGRID-Personen zurückhalten. Im Paper den Webcam-Vergleich und die bisherigen HaGRID-Ergebnisse mit ihren jeweiligen Prüfbedingungen berichten.
 
 ## Vorschlag für das vierseitige Paper
 

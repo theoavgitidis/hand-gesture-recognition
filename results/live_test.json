@@ -58,5 +58,14 @@
       "four": "Sometimes labelled palm, with otherwise stable output.",
       "other_gestures": "The user reported fairly stable outputs for the other gestures."
     }
+  },
+  "filtered_expansion_follow_up": {
+    "date": "2026-12-01",
+    "checkpoint": "runs/camera-position-expanded-without-extra-three-30/best.pt",
+    "type": "qualitative_user_check",
+    "user_observation": "overall just a bit worse but it does get 3  a lot more often",
+    "comparison_checkpoint_confirmed": false,
+    "quantitative_accuracy": null,
+    "labelled_trials": null
   }
 }

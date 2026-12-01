@@ -1,0 +1,7 @@
+{
+  "selection_criterion": "validation macro-F1, then validation loss; never test score",
+  "run_name": "baseline",
+  "checkpoint": "runs/baseline/best.pt",
+  "validation_macro_f1": 0.7666203260757085,
+  "manifest_sha256": "abb5bd15fa1e05d300b0f61e1177f68d6e01da2052f6938f0ba64789faef1ad2"
+}

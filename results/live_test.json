@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-01",
+  "type": "qualitative_user_check",
+  "checkpoint": "runs/baseline/best.pt",
+  "camera_window_worked": true,
+  "user_estimated_correct_fraction": 0.7,
+  "quantitative_accuracy": null,
+  "labelled_trials": null,
+  "observed_issue": "Several gestures confused; user then identified three being predicted as peace as a particularly frequent error.",
+  "camera_permission": "Initially blocked by macOS; user granted access and second launch succeeded.",
+  "scope": "User estimate without recorded ground-truth trials. Do not equate this with the held-out HaGRID test accuracy.",
+  "frames_saved": false,
+  "single_frame_camera_check_passed": true,
+  "camera_released_after_check": true
+}

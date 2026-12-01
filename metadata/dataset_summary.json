@@ -1,0 +1,109 @@
+{
+  "source_dataset": "cj-mills/hagrid-sample-30k-384p",
+  "revision": "40b00da827c57b98efb5bc73f5abf49307c713d4",
+  "archive_sha256": "575efb79315ee0de1415bbbacb0ded975ad156cb7c43b1538f27a91c29134861",
+  "manifest_sha256": "abb5bd15fa1e05d300b0f61e1177f68d6e01da2052f6938f0ba64789faef1ad2",
+  "seed": 42,
+  "classes": [
+    "fist",
+    "one",
+    "peace",
+    "three",
+    "four",
+    "palm",
+    "no_gesture"
+  ],
+  "total_samples": 3500,
+  "counts": {
+    "train": {
+      "fist": 350,
+      "one": 350,
+      "peace": 350,
+      "three": 350,
+      "four": 350,
+      "palm": 350,
+      "no_gesture": 350
+    },
+    "val": {
+      "fist": 75,
+      "one": 75,
+      "peace": 75,
+      "three": 75,
+      "four": 75,
+      "palm": 75,
+      "no_gesture": 75
+    },
+    "test": {
+      "fist": 75,
+      "one": 75,
+      "peace": 75,
+      "three": 75,
+      "four": 75,
+      "palm": 75,
+      "no_gesture": 75
+    }
+  },
+  "users_per_split": {
+    "train": 1413,
+    "val": 311,
+    "test": 320
+  },
+  "negative_subtypes": {
+    "train": {
+      "other_hand": 210,
+      "background": 140
+    },
+    "val": {
+      "background": 30,
+      "other_hand": 45
+    },
+    "test": {
+      "background": 30,
+      "other_hand": 45
+    }
+  },
+  "negative_source_labels": {
+    "dislike": 76,
+    "rock": 73,
+    "call": 90,
+    "like": 61
+  },
+  "rejected": {
+    "small_hand": 7907,
+    "no_clear_background_region": 4
+  },
+  "shortfalls": [],
+  "documentation_users_excluded_from_test": [
+    "06cdce7a78cadcb2f70975ab634b1c3d1da2637995fe6910dcf213f842dea498",
+    "0fe0fe2f35d7116a7a99c4bba9f9cd15f1e08362a0a2cd8bda492084d74c85fc",
+    "2cfbf91044eebef9655831beeb9695ed44b56ceaa22523fdbf3dcbaec9def3ad",
+    "338e62252b8529b57a2316886f5bce6589d13f63af24a8249f065375c9a4e22e",
+    "33c155d443c12a61c4e05aa1d69e2fe0e9cfa9673b57e3ddb41b2e4e92893a67",
+    "b2d2ef29e645a4ba4ea54884f1b9dcaef06a2164b1b3a9897c55cebbb0b483fb",
+    "c10d5b78a5983038ffc0e76f2f051dca5ea4c1e81c93826657a30f3cb96d47ad"
+  ],
+  "data_settings": {
+    "repository": "cj-mills/hagrid-sample-30k-384p",
+    "revision": "40b00da827c57b98efb5bc73f5abf49307c713d4",
+    "archive": "data/raw/hagrid-sample-30k-384p.zip",
+    "archive_bytes": 1009688861,
+    "archive_sha256": "575efb79315ee0de1415bbbacb0ded975ad156cb7c43b1538f27a91c29134861",
+    "samples_per_class": 500,
+    "negative_labels": [
+      "like",
+      "dislike",
+      "call",
+      "rock"
+    ],
+    "negative_hand_samples": 300,
+    "negative_background_samples": 200,
+    "split_ratios": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "minimum_hand_pixels": 48,
+    "box_margin": 0.2,
+    "documentation_sources": "docs/assets/hagrid/sources.json"
+  }
+}

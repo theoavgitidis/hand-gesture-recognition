@@ -33,13 +33,13 @@ Bei einem Bild im fist-Ordner fehlt das fist-Label in der Annotation. Deshalb Or
 Die 2.466 no_gesture-Boxen sind andere Hände innerhalb der Bilder; sie sind keine Hintergrundbilder ohne Hand und müssen vor Verwendung auf Eignung geprüft werden.
 
 Zunächst wurden die ersten zwei Dateien jedes der sechs Ordner visuell geprüft, insgesamt zwölf Bilder. Anschließend wurden sieben gut erkennbare Originalbilder für die Dokumentation ausgewählt, eines pro Projektklasse.
-Die Auswahl ist eine begrenzte, nicht zufällige Sichtprüfung. Eine vollständige Qualitäts- oder Duplikatprüfung und Modellversuche stehen aus.
+Die ursprüngliche Sichtprüfung war begrenzt und nicht zufällig. Inzwischen wurden 24 ausgewählte Trainingsausschnitte visuell geprüft, Split-Überschneidungen nach Person/Quellbild/Datei-Hash verhindert und beide Modellvarianten trainiert und ausgewertet. Eine vollständige manuelle Labelprüfung aller Bilder wurde nicht durchgeführt.
 Die weiteren zwölf Ordner wurden im Archiv gezählt, aber nicht vollständig anhand ihrer Bilder und Annotationen geprüft.
 
-## Noch zu lösende Punkte
+## Behandlung der Datenrisiken
 
-1. **Auffangklasse ergänzen.** Unsere Klasse no_gesture umfasst andere Handhaltungen und Bilder ohne Hand. Geeignete HaGRID-no_gesture-Hände sowie klar andere Posen wie like kommen als Negativbeispiele infrage. Bilder ohne Hand müssen ergänzt werden. [HaGRID-Annotationen](https://github.com/hukenovs/hagrid#annotations)
-2. **Ähnliche Posen konsistent behandeln.** Die sechs positiven Quelllabels sind direkt nutzbar. Andere Ordner dürfen nicht pauschal negativ werden, wenn einzelne Ausschnitte derselben Zielpose entsprechen oder visuell kaum unterscheidbar sind. Für uneindeutige Grenzfälle wird vor der Datenerstellung eine Regel benötigt.
+1. **Auffangklasse.** no_gesture enthält im ausgeführten Versuch 300 klare andere Handposen aus like/dislike/call/rock und 200 Hintergrundbereiche ohne Überschneidung mit gepufferten Handboxen. Die ursprünglichen HaGRID-no_gesture-Hände wurden nicht pauschal übernommen. [HaGRID-Annotationen](https://github.com/hukenovs/hagrid#annotations)
+2. **Ähnliche Posen konsistent behandeln.** Die sechs positiven Quelllabels wurden direkt übernommen; nur die vier klar anderen Posen als zusätzliche negative Handklassen verwendet. Bei späterer Erweiterung dürfen ähnliche Zielposen nicht durch pauschale Zuordnung sämtlicher anderer Ordner widersprüchlich negativ werden.
 3. **Aufnahmeunterschiede beachten.** In der Sichtprobe waren teils kleine Hände in großen Personenaufnahmen zu sehen. Für die Webcam-Anwendung Handboxen mit Kontext verwenden, unklare Bilder filtern und vergleichbare Kameraregionen auswerten. Das ist eine Folgerung aus der Sichtprobe, keine gemessene Modellleistung.
 4. **Datenquelle nicht als Klassenmerkmal anbieten.** Falls eigene Aufnahmen ergänzt werden, auch positive Gesten mit derselben Kamera aufnehmen. Eigene Hintergründe nur als negative Klasse würden Quelle und Klasse unnötig verknüpfen.
 5. **Nach Personen trennen.** Erst Personen und Aufnahmeserien auf Training, Validierung und Test verteilen, dann Ausschnitte erzeugen. Dokumentationsbilder und ihre bereits betrachteten Personen nicht zum unabhängigen finalen Test rechnen.
@@ -50,4 +50,4 @@ Fingers bietet Zahlenlabels, ist aber für unsere gewählten RGB-Gesten wegen st
 Der [Human–Robot-Finger-Counting-Datensatz](https://www.frontiersin.org/journals/neurorobotics/articles/10.3389/fnbot.2021.619504/full) richtet sich stärker an Zahlen 1–5 und bietet für unseren festen Gestensatz keinen erkennbaren Vorteil.
 Unter den geprüften Angeboten ist der kleine HaGRID-Ausschnitt der passendste Kompromiss aus Zielklassen, RGB-Aufnahmen, Downloadaufwand und vorhandenen Personenkennungen.
 
-Die praktische Erkennungsqualität ist offen. Die Auswahl legt eine geeignete Datengrundlage fest; Datenbereinigung und Auswertung folgen in der Umsetzung.
+Tatsächlich verwendet wurden 3.500 Beispiele mit 500 Beispielen je Klasse, einschließlich 300 anderen Handposen und 200 Hintergründen. Die ursprüngliche Ordnerstatistik oben beschreibt die Vorprüfung, nicht den Trainingsumfang. Die praktische Bild- und Kamerabewertung steht im [Ergebnisbericht](ergebnisse.md).

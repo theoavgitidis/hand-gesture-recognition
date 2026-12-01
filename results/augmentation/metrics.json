@@ -1,0 +1,144 @@
+{
+  "run_name": "augmentation",
+  "split": "test",
+  "samples": 525,
+  "accuracy": 0.7942857142857143,
+  "macro_f1": 0.7918708529208358,
+  "classification_report": {
+    "fist": {
+      "precision": 0.9848484848484849,
+      "recall": 0.8666666666666667,
+      "f1-score": 0.9219858156028369,
+      "support": 75.0
+    },
+    "one": {
+      "precision": 0.6509433962264151,
+      "recall": 0.92,
+      "f1-score": 0.7624309392265194,
+      "support": 75.0
+    },
+    "peace": {
+      "precision": 0.7368421052631579,
+      "recall": 0.56,
+      "f1-score": 0.6363636363636364,
+      "support": 75.0
+    },
+    "three": {
+      "precision": 0.8653846153846154,
+      "recall": 0.6,
+      "f1-score": 0.7086614173228346,
+      "support": 75.0
+    },
+    "four": {
+      "precision": 0.7096774193548387,
+      "recall": 0.88,
+      "f1-score": 0.7857142857142857,
+      "support": 75.0
+    },
+    "palm": {
+      "precision": 0.9,
+      "recall": 0.84,
+      "f1-score": 0.8689655172413793,
+      "support": 75.0
+    },
+    "no_gesture": {
+      "precision": 0.8271604938271605,
+      "recall": 0.8933333333333333,
+      "f1-score": 0.8589743589743589,
+      "support": 75.0
+    },
+    "accuracy": 0.7942857142857143,
+    "macro avg": {
+      "precision": 0.8106937878435246,
+      "recall": 0.7942857142857144,
+      "f1-score": 0.7918708529208358,
+      "support": 525.0
+    },
+    "weighted avg": {
+      "precision": 0.8106937878435246,
+      "recall": 0.7942857142857143,
+      "f1-score": 0.7918708529208358,
+      "support": 525.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      65,
+      4,
+      1,
+      0,
+      1,
+      2,
+      2
+    ],
+    [
+      0,
+      69,
+      4,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      23,
+      42,
+      4,
+      1,
+      1,
+      4
+    ],
+    [
+      0,
+      6,
+      8,
+      45,
+      15,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      3,
+      66,
+      2,
+      2
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      8,
+      63,
+      3
+    ],
+    [
+      0,
+      3,
+      1,
+      0,
+      2,
+      2,
+      67
+    ]
+  ],
+  "negative_subtypes": {
+    "other_hand": {
+      "samples": 45,
+      "false_target_predictions": 4,
+      "false_positive_rate": 0.08888888888888889
+    },
+    "background": {
+      "samples": 30,
+      "false_target_predictions": 4,
+      "false_positive_rate": 0.13333333333333333
+    }
+  },
+  "manifest_sha256": "abb5bd15fa1e05d300b0f61e1177f68d6e01da2052f6938f0ba64789faef1ad2",
+  "checkpoint_sha256": "e9f8b0d8da7da951bc54836cf6059de9e91aec81f25682c1a2aae96e5afcd492",
+  "device": "mps"
+}

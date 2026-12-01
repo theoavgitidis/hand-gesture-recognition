@@ -1,6 +1,6 @@
 # Projektplan
 
-Stand: 01.12.2026. Phase: **Planung**.
+Stand: 01.12.2026. Phase: **Erster Prototyp implementiert und ausgewertet; Paper offen**.
 Bestätigte Festlegungen stehen in [entscheidungen.md](entscheidungen.md).
 Alle nachfolgend ausdrücklich als Vorschlag gekennzeichneten Punkte sind noch offen.
 
@@ -47,22 +47,21 @@ Quelle: lokal vorliegende Aufgabenstellung „Abschlussprojekt: Künstliche Inte
 - Abgabe über Moodle; genaue Frist dort prüfen.
 - Bewertung: 60 Punkte Inhalt, 30 Punkte wissenschaftliches Arbeiten, 10 Punkte Dokumentation.
 
-## Vorschlag für einen machbaren Minimalumfang
+## Umgesetzter Umfang
 
 Eine Anwendung für **eine Hand in einem festen Bildbereich**, ein kompakter Bildklassifikator und ein kontrollierter Vergleich.
-Die feste Bildregion würde eine zusätzliche automatische Handlokalisierung zunächst ersparen.
+Die feste Bildregion erspart eine zusätzliche automatische Handlokalisierung.
 Bilder ohne Hand müssen ebenfalls durch die Verarbeitung laufen können.
 
-Der [ausgearbeitete Implementierungsplan](implementierung.md) schlägt PyTorch und MobileNetV3-Small als eingefrorenen Merkmalsextraktor mit eigener Ausgabeschicht für sieben Klassen vor.
-Er konkretisiert Datenaufbereitung, Startparameter, Dateien, Prüfungen und Bedienung. Die Modellwahl bleibt ein technischer Vorschlag; es wurde noch keine Modellimplementierung begonnen.
-Eine Basiskonfiguration und dieselbe Konfiguration mit Datenaugmentation bilden den vorgeschlagenen Vergleich. So wird ein zentraler Einflussfaktor untersucht.
+Die [Implementierungsdokumentation](implementierung.md) beschreibt PyTorch und MobileNetV3-Small als eingefrorenen Merkmalsextraktor mit eigener Ausgabeschicht für sieben Klassen.
+Datenaufbereitung, Training, Auswertung und Bild-/Kameramodus sind umgesetzt. Baseline und Augmentationsvariante wurden mit identischen Daten und Anfangsgewichten trainiert; der Unterschied ist die Trainingsaugmentation.
 
-Mögliche Forschungsfrage, noch nicht beschlossen:
+Untersuchte Forschungsfrage:
 
 > Welchen Einfluss hat Datenaugmentation auf die Erkennung von sechs statischen HaGRID-Gesten und no_gesture bei unbekannten Personen?
 
-Vorgeschlagene Demo: Mac-Kamera, ausgewerteten Bildbereich anzeigen und pro Bild die Klasse samt Modellkonfidenz einblenden.
-Die Demo ergänzt die Auswertung auf einem festen Testdatensatz; Ergebnisse werden nicht allein aus einer Live-Vorführung abgeleitet.
+Umgesetzte Demo: Mac-Kamera mit festem Bildbereich, Klassenanzeige und Modellscore. Nach macOS-Kamerafreigabe vom Nutzer getestet.
+Der Nutzer schätzte die Erkennung auf etwa 70 %, besonders mit three → peace als Fehler. Dies ist ein qualitativer Praxisbefund, getrennt vom Bildtest. [Ergebnisbericht](ergebnisse.md)
 
 Für das aktuelle Zeitbudget sind umfangreiche Modellsuchen, eigene Objektdetektoren und dynamische Gesten keine eingeplanten Arbeitspakete.
 
@@ -72,11 +71,11 @@ Verwendet wird der geprüfte Ausschnitt [cj-mills/hagrid-sample-30k-384p](https:
 Die sechs positiven Quelllabels werden direkt übernommen; die numerischen Anzeigen erfordern keine neue Fingerzählannotation.
 Die [Datensatzbewertung](datenbewertung.md) hält Eignung, Prüfgrenzen und die noch nötige Ergänzung der Auffangklasse fest.
 
-no_gesture benötigt geeignete andere Handhaltungen und Bilder ohne Hand. HaGRIDs entsprechende Handboxen sowie eindeutig andere Gesten kommen als Negativbeispiele infrage; die endgültige Auswahl bleibt offen.
-Ähnliche Ansichten derselben Pose dürfen nicht durch pauschale Zuordnung aller übrigen Ordner widersprüchlich als negativ gelabelt werden.
-Eigene Kamerabilder aller Klassen werden als Ergänzung und Praxistest vorgeschlagen.
+Verwendet werden 3.500 Beispiele, 500 pro Klasse: 2.450 Training, 525 Validierung und 525 Test. no_gesture enthält 300 Handposen aus like/dislike/call/rock und 200 Hintergrundausschnitte.
+Die [Metadaten](../metadata/dataset_summary.json) halten die tatsächliche Auswahl, Personenaufteilung und Filterzahlen fest. Eigene Kameraaufnahmen wurden nicht als Trainingsdaten gespeichert oder ergänzt.
+Ähnliche Ansichten derselben Pose dürfen bei einer späteren Ergänzung nicht widersprüchlich als negativ gelabelt werden.
 
-Vorgeschlagene Datenregeln:
+Angewandte Datenregeln und Regeln für spätere Ergänzungen:
 
 - Kleine, möglichst ausgewogene Auswahl pro Zielklasse; Originalannotation pro Hand verwenden.
 - Keine pauschale Übernahme von Ordnerlabels für alle Hände im Bild. Unklare, abgeschnittene oder zu kleine Hände prüfen und gegebenenfalls ausschließen.
@@ -89,7 +88,7 @@ Vorgeschlagene Datenregeln:
 - Eigene Kamerabilder in allen Klassen verwenden, damit die Datenquelle nicht zum Ersatzmerkmal für no_gesture wird.
 - Die bereits visuell geprüften Dokumentationsbilder und ihre Personen nicht als unangetasteten finalen Test verwenden; ihre Kennungen stehen im Quellenmanifest der Gestenübersicht.
 
-## Vorgeschlagene Auswertung
+## Durchgeführte Auswertung
 
 - Accuracy und Macro-F1 auf dem festen Testdatensatz.
 - Confusion-Matrix für alle sieben Klassen.
@@ -99,13 +98,13 @@ Vorgeschlagene Datenregeln:
 - Wenige typische Fehlerbilder und Grenzen erklären.
 - Kamerademo als ergänzender Praxistest; Laufzeit/FPS nur berichten, wenn tatsächlich gemessen.
 
-Keine Mindestgenauigkeit oder garantierte Bildrate wird vorab behauptet.
+Die Baseline erreicht 81,33 % Test-Accuracy und 0,8130 Macro-F1; die Augmentationsvariante 79,43 % und 0,7919. Die Baseline wurde anhand der Validierung für die Demo gewählt. Tabellen, Abbildungen und Grenzen stehen im [Ergebnisbericht](ergebnisse.md).
 
 ## Verteilung der 8 Stunden
 
-Die aktuelle Aufteilung steht zentral im [Implementierungsplan, Abschnitt 8](implementierung.md#8-reihenfolge-und-gesamtbudget): insgesamt 5 Stunden aktive Planung/Umsetzung/Auswertung und 3 Stunden für das Paper.
-Bereits verbrauchte Planungszeit ist darin enthalten; höchstens 16 Stunden zusätzliche Trainingslaufzeit kommen separat hinzu.
-Bei Verzögerungen Datenumfang und Demo-Komfort reduzieren. Wissenschaftliche Auswertung und Paper behalten Vorrang.
+Der ursprüngliche Budgetrahmen umfasst insgesamt 5 Stunden aktive Planung/Umsetzung/Auswertung und 3 Stunden für das Paper. Bereits geleistete Arbeit ist darin enthalten; eine vollständige aktive Zeiterfassung wurde nicht geführt.
+Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS; einschließlich separatem Kurzlauf etwa 118 Sekunden. Diese Laufzeiten ersetzen keine Erfassung der aktiven Projektarbeit. Die Obergrenze zusätzlicher Trainingszeit bleibt 16 Stunden.
+Die weitere Arbeit konzentriert sich auf das Paper und die nachvollziehbare Darstellung der vorhandenen Ergebnisse.
 
 ## Vorschlag für das vierseitige Paper
 
@@ -120,16 +119,16 @@ Bei Verzögerungen Datenumfang und Demo-Komfort reduzieren. Wissenschaftliche Au
 
 Die Verteilung ist ein Schreibbudget, keine zusätzliche Formatvorgabe des Dozenten.
 
-## Übergang zur Umsetzung
+## Noch offene Abgabearbeit
 
-1. Den konkreten Implementierungsentwurf fachlich prüfen und offene Grenzfälle der no_gesture-Auswahl klären.
-2. Teamdaten und verbindliche Moodle-Frist ergänzen. Die verfügbare Mac-Hardware ist im Implementierungsplan erfasst; MPS wird erst bei der Einrichtung praktisch geprüft.
-3. Die Umsetzung mit Umgebung und Datenpipeline beginnen und den weiteren Schritten des Implementierungsplans folgen.
-4. Eigene Aufnahmen nur ergänzen, falls die vorhandenen Negativbeispiele oder der Kameratransfer es erfordern.
+1. Vierseitiges IEEE-Paper mit Methoden, Ergebnissen und Grenzen erstellen.
+2. Teamdaten, Matrikelnummern und verbindliches Moodle-Datum ergänzen.
+3. Vorgeschriebene KI-Erklärung anhand des laufend gepflegten Protokolls ausfüllen.
+4. Weitere Modellverbesserungen nur als getrennten Versuch behandeln; der erste Test ist bereits betrachtet.
 
 ## Pflege des Repositorys
 
 Dieser Plan beschreibt ausschließlich den aktuellen Stand.
 Überholte Pläne, Anleitungen und nicht verwendeter Code werden entfernt oder aktualisiert; Links und Beispiele werden mitgepflegt.
 Für berichtete Ergebnisse notwendige Trainings- und Auswertungsskripte bleiben erhalten.
-Datensätze, Kameraaufnahmen und große Gewichte liegen lokal; das Repository enthält später die Beschaffungsschritte, Konfigurationen und nötigen Datenbeispiele im zulässigen Umfang.
+Datensätze, Kameraaufnahmen und große Gewichte liegen lokal; das Repository enthält die Beschaffungsschritte, Konfigurationen und Datenbeispiele im zulässigen Umfang.

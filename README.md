@@ -1,32 +1,97 @@
 # hand-gesture-recognition
 
-Abschlussprojekt zur Erkennung fester statischer Handgesten. Aktuelle Phase: **Planung**.
+Lokaler Prototyp zur Erkennung fester statischer HaGRID-Gesten. Implementiert sind Datenaufbereitung, zwei Trainingsvarianten, Auswertung sowie Einzelbild- und Kameramodus.
 
-Die sieben Klassen sind `fist`, `one`, `peace`, `three`, `four`, `palm` und `no_gesture`.
-Die sechs Zielposen werden als Faust/0 und 1–5 angezeigt. Ihre Definitionen und je ein echtes HaGRID-Beispiel stehen in der **[Gestenübersicht mit Bildern](docs/gesten.md)**.
-`no_gesture` umfasst andere Handhaltungen außerhalb der Zielposen sowie Bilder ohne Hand. Daumen-hoch ist beispielsweise ein Negativbeispiel.
+Die sieben Klassen sind `fist`, `one`, `peace`, `three`, `four`, `palm` und `no_gesture`. Die Zahlen 0–5 bezeichnen die festen Posen in der **[Gestenübersicht mit Originalbildern](docs/gesten.md)**. Andere Fingerkombinationen werden nicht automatisch gleichgesetzt; Daumen-hoch ist ein Negativbeispiel.
 
-## Rahmen
+## Einrichtung
 
-- Abgabe in zwei Wochen; das verbindliche Moodle-Datum ist noch einzutragen.
-- Insgesamt 8 Stunden aktive Projektarbeit und bei Bedarf bis zu 16 Stunden zusätzliche Trainingslaufzeit.
-- Das gesamte Projekt muss in einem IEEE-Paper mit maximal vier Seiten inklusive Abbildungen und Referenzen erklärbar sein.
-- Datenbasis: [HaGRID-Ausschnitt mit 31.833 Bildern](https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p), rund 1 GB. Modell und konkrete Umsetzung sind noch offen.
+Getestet mit Python 3.13 auf einem Mac mit Apple M3, 16 GiB RAM und MPS. `curl` muss verfügbar sein; unter macOS ist es vorinstalliert. Paketversionen sind in requirements.txt festgehalten.
 
-## Dokumentation
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-- [Aktueller Projektplan](docs/planung.md)
-- [Implementierungsplan](docs/implementierung.md)
-- [Bestätigte Entscheidungen](docs/entscheidungen.md)
+Alle folgenden Befehle im Repositoryverzeichnis ausführen. Für CPU-Ausführung kann bei Training, Auswertung und Vorhersage `--device cpu` ergänzt werden.
+
+## Daten vorbereiten
+
+```sh
+python -m gesture.prepare
+```
+
+Der Befehl lädt das gepinnte, ungefähr 1 GB große Archiv, prüft dessen SHA-256 und stellt die lokalen Ausschnitte anhand des versionierten Manifests wieder her. Bereits vorhandene, lesbare Ausschnitte werden weiterverwendet. Auf einem neuen Checkout bleiben damit Daten und Splits identisch.
+
+`metadata/manifest.csv` enthält 3.500 Beispiele: 2.450 Training, 525 Validierung und 525 Test. Jede Klasse hat 500 Beispiele. Personen, Quellbilder und identische Quelldateien überschneiden sich nicht zwischen den Splits. Die Datenprüfung schließt Dokumentationspersonen vom finalen Test aus.
+
+`--overwrite` wählt Daten neu aus. Das ist eine Änderung des Versuchsaufbaus und erfordert neue Versuche statt der Vermischung mit vorhandenen Ergebnissen.
+
+## Trainieren und auswerten
+
+```sh
+python -m gesture.train --variant baseline
+python -m gesture.train --variant augmentation
+python -m gesture.evaluate --checkpoint runs/baseline/best.pt
+python -m gesture.evaluate --checkpoint runs/augmentation/best.pt
+```
+
+Beide Varianten trainieren zehn Epochen mit denselben Anfangsgewichten und Daten. Nur die Ausgabeschicht wird trainiert. Der Unterschied ist die milde Trainingsaugmentation. Beste Checkpoints und die Auswahl des Demo-Modells beruhen auf dem Validierungs-Macro-F1; Testwerte beeinflussen diese Auswahl nicht.
+
+Vorhandene Trainingsläufe werden nicht überschrieben. Für einen ausdrücklich neuen Lauf einen anderen `--run-name` verwenden. Der automatische Vergleich betrachtet die beiden kanonischen Läufe baseline und augmentation. Ein separater technischer Kurzlauf ist über `--smoke` möglich.
+
+Rohdaten, Ausschnitte und Modellgewichte bleiben lokal in data/ und runs/. Der GitHub-Checkout enthält Skripte, Konfiguration, Manifest und gemessene Ergebnisse. Die lokalen trainierten Gewichte liegen in `runs/baseline/best.pt` und `runs/augmentation/best.pt`; sie werden durch die Trainingsbefehle neu erzeugt.
+
+## Bilder und Kamera
+
+```sh
+python -m gesture.predict --example three
+python -m gesture.predict --image PFAD_ZUM_HANDAUSSCHNITT.png
+python -m gesture.predict --camera 0
+```
+
+Ohne `--checkpoint` wird das anhand der Validierung ausgewählte Modell aus results/selected_model.json verwendet. `--example` schneidet die Hand anhand der dokumentierten Originalannotation aus; `--image` erwartet bereits einen Handausschnitt. Eine automatische Handlokalisierung ist nicht enthalten.
+
+Im Kamerafenster eine Hand mit etwas Rand in das grüne Rechteck halten. Für `three` Zeige-, Mittel- und Ringfinger strecken. `q` beendet das Fenster und gibt die Kamera frei. Der angezeigte Score ist ein Modellwert, keine kalibrierte Wahrscheinlichkeit korrekter Erkennung.
+
+macOS muss den Kamerazugriff für die startende Anwendung freigeben. Ein kurzer Test ohne Fenster und ohne Speicherung ist möglich:
+
+```sh
+python -m gesture.predict --camera 0 --headless --max-frames 1
+```
+
+## Gemessene Ergebnisse
+
+Ein Durchlauf je Variante, 525 Testbeispiele von 320 Personen, 75 Beispiele pro Klasse:
+
+| Variante | Validierungs-Macro-F1 | Test-Accuracy | Test-Macro-F1 |
+| --- | ---: | ---: | ---: |
+| Baseline | 0,7666 | 81,33 % | 0,8130 |
+| Augmentation | 0,7398 | 79,43 % | 0,7919 |
+
+Die Baseline wurde für die Demo gewählt. Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS, ohne Einrichtung und Download. Ein einzelner Seed erlaubt keine Aussage über statistisch abgesicherte Überlegenheit.
+
+Im begleiteten Live-Test schätzte der Nutzer die Erkennung auf ungefähr 70 %, besonders mit Verwechslungen von `three` zu `peace`. Das ist eine qualitative Einschätzung ohne gelabelte Versuchsreihe und keine separat gemessene Webcam-Accuracy. Sie zeigt eine Grenze der Übertragung von HaGRID auf die eigene Kamera. Details: [Ergebnisbericht](docs/ergebnisse.md).
+
+## Prüfungen
+
+```sh
+python -m pytest -q
+```
+
+Neun Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, eingefrorene Modellzustände, Checkpoint-Rundlauf, vergleichbare Versuche und die Wiederherstellung lokaler Ausschnitte. Der Daten-Kurzlauf, beide Haupttrainingsläufe, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
+
+## Projekt und Dokumentation
+
+- [Aktueller Projektplan und Prüfungsanforderungen](docs/planung.md)
+- [Technische Umsetzung und Befehle](docs/implementierung.md)
+- [Entscheidungen](docs/entscheidungen.md)
 - [Gestenübersicht mit Originalbildern](docs/gesten.md)
-- [Kritische Datensatzbewertung](docs/datenbewertung.md)
-- [Protokoll zur KI-Nutzung](docs/ki-nutzung.md)
+- [Datensatzbewertung](docs/datenbewertung.md)
+- [Ergebnisse und Grenzen](docs/ergebnisse.md)
+- [KI-Nutzungsprotokoll](docs/ki-nutzung.md)
 
-Code, Dokumentation und Entscheidungen werden in diesem Repository gepflegt.
-Überholter Code und veraltete Dokumentation werden entfernt oder durch den aktuellen Stand ersetzt.
-Skripte für im Paper berichtete Experimente bleiben zur Nachvollziehbarkeit erhalten.
+Rahmen: insgesamt 8 Stunden aktive Projektarbeit, bei Bedarf höchstens 16 Stunden zusätzliche Trainingszeit, Abgabe in zwei Wochen laut ursprünglicher Vorgabe. Das verbindliche Moodle-Datum ist noch einzutragen. Das Paper darf maximal vier IEEE-Seiten inklusive allem umfassen; es ist noch nicht erstellt.
 
-Bisher wurden Metadaten und Beispielbilder geprüft; sieben unveränderte Originalbilder sind mit Quellen für die Dokumentation enthalten.
-Die sechs positiven Gestenlabels werden direkt übernommen. Die Ergänzung der Auffangklasse und die konkrete Datenauswahl stehen noch aus.
-Modelltraining und Messung der Modellgüte stehen aus.
-Ein ausgearbeiteter Implementierungsvorschlag liegt vor: MobileNetV3-Small als eingefrorener Merkmalsextraktor, ein eigener Klassifikator für sieben Klassen und ein Vergleich mit/ohne Datenaugmentation. Die technische Umsetzung ist noch nicht begonnen.
+Nicht mehr verwendeter Code und veraltete Dokumentation werden entfernt oder aktualisiert. Für berichtete Ergebnisse benötigte Trainings- und Auswertungsskripte bleiben erhalten. Datenquelle: [cj-mills/hagrid-sample-30k-384p](https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p); [HaGRID-Bildnachweis und Lizenz](docs/assets/hagrid/NOTICE.md).

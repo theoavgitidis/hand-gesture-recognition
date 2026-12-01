@@ -73,7 +73,7 @@ Die beiden ursprünglichen Hauptläufe benötigen insgesamt etwa 115 Sekunden Tr
 
 ## Prüfungen und Grenzen
 
-Elf automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, alle Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30` und `camera-context-30` getestet.
+Elf automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, alle Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
 
 Die Bildauswertung ist personengetrennt; der Live-Test bleibt eine qualitative Nutzereinschätzung. Insbesondere die Unterscheidung von three und peace ist in der eigenen Kamera unzuverlässiger. Die Zielgröße ist ein begrenzter Prototyp, kein Nachweis zuverlässiger Erkennung aller unbekannten Handhaltungen.
 

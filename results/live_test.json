@@ -32,5 +32,19 @@
       "three": "Alternated between three, four and palm, with reported changes roughly every 0.2 seconds.",
       "four": "Usually predicted as palm and rarely predicted correctly."
     }
+  },
+  "camera_position_follow_up": {
+    "date": "2026-12-01",
+    "checkpoint": "runs/camera-position-30/best.pt",
+    "checkpoint_evidence": "The local live process using this checkpoint was running before the screen recording began.",
+    "type": "qualitative_user_check_with_recording",
+    "user_observation": "but now its much much better",
+    "quantitative_accuracy": null,
+    "labelled_trials": null,
+    "reviewed_excerpt_seconds": [46, 66],
+    "observations": {
+      "three": "Visible pose with three extended fingers labelled three and later four.",
+      "four": "Visible pose with four extended fingers labelled four, palm and four in sampled frames."
+    }
   }
 }

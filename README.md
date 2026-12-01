@@ -95,7 +95,7 @@ Im begleiteten Live-Test schätzte der Nutzer die Erkennung auf ungefähr 70 %, 
 
 Beim anschließenden Live-Versuch mit dem neuen Kopf funktionierten vor allem Faust und 5. Mit zusätzlichem Training auf quadratischen Ausschnitten stieg die Accuracy auf 178 breiten HaGRID-Ausschnitten von 18,0 % auf 59,0 %. Auf den 525 normalen Validierungsbildern erreicht das Kameramodell 82,10 %. Im Live-Test mit diesem Modell hing die Erkennung von 1 und 2 von der Position ab, 3 flackerte zwischen mehreren Vorhersagen und 4 wurde meist als 5 erkannt. [Ausschnittvergleich](docs/ergebnisse.md#einfluss-des-bildausschnitts)
 
-Das zusätzliche Training mit verschobenen Ausschnitten steigerte die Accuracy auf diagonal verschobenen HaGRID-Ausschnitten von 64,6 % auf 68,9 %. Die Verwechslung von 4 mit 5 trat seltener auf. Wechsel der Vorhersage bei Verschiebungen blieben ähnlich häufig. Der Live-Test dieses Checkpoints steht aus. [Positionsvergleich](docs/ergebnisse.md#einfluss-der-handposition)
+Das zusätzliche Training mit verschobenen Ausschnitten steigerte die Accuracy auf diagonal verschobenen HaGRID-Ausschnitten von 64,6 % auf 68,9 %. Die Verwechslung von 4 mit 5 trat seltener auf. Der Nutzer berichtete im anschließenden Live-Test von einer deutlichen Verbesserung. In der Aufnahme sind vereinzelte Verwechslungen weiter sichtbar. [Positionsvergleich](docs/ergebnisse.md#einfluss-der-handposition)
 
 ## Prüfungen
 

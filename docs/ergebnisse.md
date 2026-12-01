@@ -80,7 +80,9 @@ Detailzahlen stehen in [roi_check.json](../results/roi_check.json). Die Accuracy
 | `camera-context-30` | 66,7 % | 64,6 % | 25,0 % | 54 von 156 |
 | `camera-position-30` | 71,6 % | 68,9 % | 24,0 % | 34 von 156 |
 
-Die verschobenen Ansichten von 1, 3 und 4 wurden häufiger richtig erkannt. Die Zahl richtig erkannter Zweien blieb bei 42 von 80. Bei der 5 ging sie von 146 auf 132 von 196 zurück. Auf den normalen 525 Validierungsbildern erreichte der neue Kopf **81,71 %** gegenüber 82,10 % mit `camera-context-30`. Die Vorhersagen änderten sich bei einem Positionswechsel fast gleich häufig. Aus dem Vergleich mit Standbildern lässt sich noch keine Aussage über das Flackern im Live-Bild ableiten.
+Die verschobenen Ansichten von 1, 3 und 4 wurden häufiger richtig erkannt. Die Zahl richtig erkannter Zweien blieb bei 42 von 80. Bei der 5 ging sie von 146 auf 132 von 196 zurück. Auf den normalen 525 Validierungsbildern erreichte der neue Kopf **81,71 %** gegenüber 82,10 % mit `camera-context-30`. Die Vorhersagen änderten sich bei einem Positionswechsel fast gleich häufig.
+
+Im anschließenden Live-Versuch mit `camera-position-30` berichtete der Nutzer von einer deutlichen Verbesserung. In einem lokal gesichteten Ausschnitt von 20 Sekunden blieben einzelne Wechsel von 4 zu 5 und von 3 zu 4 sichtbar. Der Befund ist qualitativ. Gelabelte Einzelversuche und eine gemessene Webcam-Accuracy liegen weiterhin nicht vor.
 
 ```sh
 python -m gesture.check_roi --positions --checkpoint runs/camera-context-30/best.pt --checkpoint runs/camera-position-30/best.pt

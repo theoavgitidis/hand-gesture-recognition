@@ -40,6 +40,9 @@ Nach der Freigabe „continue with that“ erzeugte Codex einen Trainingszusatzi
 Nach dem Bericht des Nutzers, dass das Modell mit allen Zusatzdaten die 3 im Live-Versuch nicht erkannte, dokumentierte Codex die Beobachtung, sichtete je 16 ursprüngliche und zusätzliche Dreierbeispiele und führte einen kontrollierten Lauf ohne neue Dreierbeispiele durch. Codex verglich die dafür erhaltenen Checkpoints auf normalen und veränderten Validierungsausschnitten. [Gegenversuch](ergebnisse.md#zusatzdaten-ohne-neue-dreierbeispiele)
 
 Auf die Frage nach beliebigen Fingerkombinationen erprobte Codex separat MediaPipe Hand Landmarker und geometrische Regeln auf einer kleinen Auswahl vorhandener HaGRID-Bilder. Die Beispielbilder dienten auch zum Einstellen der Regeln. Nach „continue“ erstellte Codex den Einzelbild- und Kameramodus, ergänzte die Prüfung eines Pinzettengriffs und implementierte den geführten Versuch für alle 32 Kombinationen. Codex prüfte Beispielszenen und den lokalen Kamerastart. Für die Wiederholung des geführten Versuchs ergänzte Codex nach Nutzerfeedback einen Countdown und blendete die Vorhersagen während der Aufnahme aus. [Implementierung](implementierung.md#finger-zählen-mit-mediapipe)
+
+Am 02.12.2026 untersuchte Codex einen vom Nutzer gemeldeten langsamen Kamerastart. Codex identifizierte ausgelagerte Dateien im synchronisierten Desktopverzeichnis, richtete eine lokale Python-Umgebung ein und ergänzte einen konfigurierbaren Modellspeicher. Codex prüfte die Bilderkennung und den Abruf eines Webcam-Bildes mit der neuen Umgebung. [Einrichtung](../README.md#finger-zählen-mit-mediapipe)
+
 ## Fortführung
 
 Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.

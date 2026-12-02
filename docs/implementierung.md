@@ -10,6 +10,8 @@ Die Ausgabe enthält die erkannten ausgestreckten Finger und ihre Anzahl. Null e
 
 Der getrennte Python-Umgebungsaufbau steht in der [README](../README.md#finger-z%C3%A4hlen-mit-mediapipe). Getestet wurden Python 3.13 sowie MediaPipe 1.2.3 auf dem Apple M3. Das Modell `hand_landmarker.task` verwendet die gepinnte FP16-Version 1 und wird per SHA-256 geprüft. [Offizielle Modelldokumentation](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)
 
+Bei einem synchronisierten macOS-Desktop kann eine ausgelagerte OpenCV-Bibliothek den Kamerastart verzögern. Die README legt die Python-Umgebung lokal im Benutzerverzeichnis an. Über `--model-path` lässt sich das Modell ebenfalls dort speichern.
+
 ## Architektur
 
 Eine lokale Python-Anwendung erkennt die [sechs festen HaGRID-Gesten](gesten.md) und no_gesture. Ein Handausschnitt durchläuft RGB-Konvertierung, quadratische Auffüllung mit neutralem Rand, bilineare Skalierung auf 224 × 224 und ImageNet-Normalisierung.

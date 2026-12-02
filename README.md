@@ -6,10 +6,13 @@ Lokaler Prototyp zur Erkennung fester statischer HaGRID-Gesten mit MobileNet sow
 
 Eine sichtbare geschlossene Faust ergibt **0**. Die Zahlen **1–5** geben die Anzahl der ausgestreckten Finger an, zum Beispiel Daumen-hoch als **1**. Keine erkannte Hand wird als `no hand` angezeigt.
 
+Die Befehle im Repositoryverzeichnis ausführen. Auf macOS liegen die Python-Umgebung und das Modell so auch bei einem synchronisierten Desktop lokal im Benutzerverzeichnis.
+
 ```sh
-python3.13 -m venv .venv-finger-count
-.venv-finger-count/bin/python -m pip install -r requirements-finger-count.txt
-.venv-finger-count/bin/python -m gesture.finger_count --camera 0
+python3.13 -m venv "$HOME/.local/share/hand-gesture-recognition/venv"
+"$HOME/.local/share/hand-gesture-recognition/venv/bin/python" -m pip install -r requirements-finger-count.txt
+"$HOME/.local/share/hand-gesture-recognition/venv/bin/python" -m gesture.finger_count --camera 0 \
+  --model-path "$HOME/.local/share/hand-gesture-recognition/hand_landmarker.task"
 ```
 
 Der Hand Landmarker wird beim ersten Start aus der gepinnten Quelle geladen. Der Modus markiert die Handpunkte und zeigt die erkannten ausgestreckten Finger. Eine beliebige Bilddatei lässt sich über `--image PFAD_ZUM_BILD` prüfen.
@@ -17,7 +20,9 @@ Der Hand Landmarker wird beim ersten Start aus der gepinnten Quelle geladen. Der
 Der geführte Kameratest fordert alle 32 Kombinationen und danach ein leeres Kamerabild an:
 
 ```sh
-.venv-finger-count/bin/python -m gesture.finger_count --camera 0 --benchmark runs/finger-count-trial.json
+"$HOME/.local/share/hand-gesture-recognition/venv/bin/python" -m gesture.finger_count --camera 0 \
+  --model-path "$HOME/.local/share/hand-gesture-recognition/hand_landmarker.task" \
+  --benchmark runs/finger-count-trial.json
 ```
 
 Nur die genannten Finger ausstrecken, die **Leertaste** kurz drücken und die Pose bis zur nächsten Aufforderung halten. Der Test erfasst die Vorhersage nach einer Sekunde und blendet sie währenddessen aus. **s** überspringt eine Pose, **q** beendet den Versuch. Ergebnisse werden nach jeder Eingabe lokal als JSON geschrieben. Die Datei enthält erwartete und erkannte Finger, keine Bilder. Für eine neue Sitzung einen anderen Dateinamen wählen. [Erste Ergebnisse](docs/ergebnisse.md#fingerzählen-mit-mediapipe)

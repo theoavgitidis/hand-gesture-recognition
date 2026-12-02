@@ -175,6 +175,8 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--camera", type=int)
     source.add_argument("--image", type=Path)
+    parser.add_argument("--model-path", type=Path, default=project_path("data/weights/hand_landmarker.task"),
+                        help="Cache path for the pinned MediaPipe model")
     parser.add_argument("--benchmark", type=Path, help="Record a guided 32-combination webcam session to a new JSON file")
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--max-frames", type=int, default=0)
@@ -189,7 +191,7 @@ def main():
     import cv2
     import mediapipe as mp
 
-    model = download(MODEL_URL, project_path("data/weights/hand_landmarker.task"), MODEL_SHA256, 7_819_105)
+    model = download(MODEL_URL, args.model_path.expanduser(), MODEL_SHA256, 7_819_105)
     vision = mp.tasks.vision
     mode = vision.RunningMode.IMAGE if args.image is not None else vision.RunningMode.VIDEO
     opts = vision.HandLandmarkerOptions(base_options=mp.tasks.BaseOptions(model_asset_path=str(model)),

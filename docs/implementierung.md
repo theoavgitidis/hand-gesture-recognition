@@ -1,6 +1,6 @@
 # Implementierung und Reproduktion
 
-Stand: 22.12.2026. **Erster Prototyp implementiert und praktisch geprüft.** Die Umsetzung wurde vom Nutzer auf Grundlage des vorangehenden Entwurfs freigegeben.
+Stand: 22.12.2026. **Gemeinsame Aufnahme, Videoimport, Modellwahl und Auswertung implementiert.** Die Umsetzung wurde vom Nutzer auf Grundlage des vorangehenden Entwurfs freigegeben.
 
 ## Videoaufnahme für den Vergleich
 
@@ -10,7 +10,7 @@ Die [Bedienung](../README.md#videos-mit-dem-mobilenet-quadrat-aufnehmen) erlaubt
 
 - `expected` enthält die gewählte Vorgabe (`fist` bis `palm`, `empty` oder `null` für freie Aufnahmen). Sie muss vor der Auswertung anhand der Aufnahme kontrolliert werden. `interrupted` kennzeichnet einen vorzeitigen Abbruch, etwa bei Kameraausfall.
 - `width`, `height` und `roi` dokumentieren das Vollbild und die Pixelkoordinaten. Der entsprechende Ausschnitt in jedem dekodierten Frame ist `frame[y:y+side, x:x+side]`.
-- `fps` ist die nominelle Rate der MP4-Datei laut Kamera, ersatzweise 30. `frame_times_ms` enthält für jedes Bild die Zeit beim Auslesen relativ zum ersten Bild, gemessen mit einer monotonen Uhr. Beim späteren Videovergleich diese Werte für die Messzeitpunkte verwenden. Bildabstände können schwanken.
+- `fps` ist die nominelle Rate der MP4-Datei laut Kamera, ersatzweise 30. `frame_times_ms` enthält für jedes Bild die Zeit beim Auslesen relativ zum ersten Bild, gemessen mit einer monotonen Uhr. Die gemeinsame Videoauswertung verwendet diese Zeitwerte für die Messzeitpunkte. Bildabstände können schwanken.
 
 ## Finger zählen mit MediaPipe
 
@@ -26,7 +26,7 @@ Bei einem synchronisierten macOS-Desktop kann eine ausgelagerte OpenCV-Bibliothe
 
 Eine lokale Python-Anwendung erkennt die [sechs festen HaGRID-Gesten](gesten.md) und no_gesture. Ein Handausschnitt durchläuft RGB-Konvertierung, quadratische Auffüllung mit neutralem Rand, bilineare Skalierung auf 224 × 224 und ImageNet-Normalisierung.
 
-MobileNetV3-Small mit IMAGENET1K_V1-Gewichten liefert eingefrorene Merkmale. Globales Average Pooling liefert 576 Merkmale für einen Kopf mit sieben Ausgaben. Der ursprüngliche lineare Kopf hat 4.039 trainierbare Parameter. Der zusätzlich geprüfte Kopf hat eine verborgene Schicht mit 128 Einheiten, ReLU und Dropout von 0,2. Der Merkmalsextraktor bleibt auch während des Trainings im eval-Modus, sodass BatchNorm-Zustände unverändert bleiben.
+MobileNetV3-Small mit IMAGENET1K_V1-Gewichten lieferte in den ersten Versuchen eingefrorene Merkmale. Globales Average Pooling liefert 576 Merkmale für einen Kopf mit sieben Ausgaben. Der ursprüngliche lineare Kopf hat 4.039 trainierbare Parameter. Der zusätzlich geprüfte Kopf hat eine verborgene Schicht mit 128 Einheiten, ReLU und Dropout von 0,2. Der Merkmalsextraktor bleibt auch während des Trainings im eval-Modus, sodass die laufenden BatchNorm-Statistiken unverändert bleiben. Die letzten Blöcke können für Fine-Tuning freigegeben werden.
 
 Bilddateien und Kamerabilder verwenden dieselbe Vorverarbeitung. Der Kameramodus wandelt OpenCV-BGR in RGB um und verarbeitet einen festen quadratischen Bereich. Das Modell lokalisiert Hände nicht selbst. Kamerabilder werden nicht gespeichert.
 
@@ -80,6 +80,62 @@ Mit `--extra-train-manifest metadata/training_expansion.csv` zieht der Sampler p
 
 Der Gegenversuch mit `--exclude-extra-class three` entfernt eine Klasse ausschließlich aus dem Zusatzindex und behält ihre ursprünglichen Trainingsbilder und Quoten bei. Die Option und die Prüfsumme des eingelesenen Zusatzindex stehen in der Laufkonfiguration. [Zusatzdaten ohne neue Dreierbeispiele](ergebnisse.md#zusatzdaten-ohne-neue-dreierbeispiele)
 
+## Abschließender Vergleich
+
+### Gemeinsame Daten und Modellwahl
+
+Die [Auswahldaten und zusätzlichen Testdaten](../metadata/README.md#eingefrorene-indizes-für-den-abschließenden-vergleich) werden mit `python -m gesture.benchmark_data` aus dem gepinnten HaGRID-Archiv reproduziert. Das Skript überprüft die alten Splits und schreibt dieselben Auswahlindizes. Die finale Auswahl und die Bewertungskriterien stehen im [Versuchsaufbau](planung.md#versuchsaufbau-des-quantitativen-vergleichs).
+
+Beide Fine-Tuning-Versuche starten vom gespeicherten Kopf und Backbone des Laufes `camera-position-30` (IMAGENET1K_V1). Eingesetzt werden die 4.512 Trainingsbeispiele einschließlich des bisherigen Zusatzindex. Sie bieten je sieben Varianten, insgesamt 31.584 Ansichten mit Rückfall auf den ursprünglichen Ausschnitt, falls ein Quadrat die Kriterien nicht erfüllt. Pro Epoche werden entsprechend der ursprünglichen Klassen- und Negativtypquoten 4.900 Ansichten ohne Zurücklegen gezogen (154 Batches à höchstens 32). Die Transformationen bestehen aus Rotation bis ±10°, Helligkeits- und Kontrastvariation (je 0,15) und horizontalem Spiegeln. AdamW aktualisiert Kopf und freigegebene Backbone-Blöcke mit getrennten Lernraten. Die BatchNorm-Laufstatistiken bleiben eingefroren. Beide Läufe nutzen die 478 festgelegten Validierungsquadrate, Seed 42 und 12 Epochen. Die Checkpoints werden nach Validierungs-Macro-F1 und danach Validierungsverlust gespeichert.
+
+```sh
+python -m gesture.benchmark_data
+python -m gesture.train --variant camera-position --run-name comparison-finetune-last6 \
+  --epochs 12 --hidden-size 128 --selection-metric macro_f1 \
+  --initial-checkpoint runs/camera-position-30/best.pt --unfreeze-last 6 \
+  --learning-rate 0.0003 --backbone-lr 0.0001 --train-views-per-row 2 --augment-context \
+  --extra-train-manifest metadata/training_expansion.csv \
+  --square-validation-manifest metadata/comparison_validation.csv
+python -m gesture.train --variant camera-position --run-name comparison-finetune-all \
+  --epochs 12 --hidden-size 128 --selection-metric macro_f1 \
+  --initial-checkpoint runs/camera-position-30/best.pt --unfreeze-last 13 \
+  --learning-rate 0.0003 --backbone-lr 0.0001 --train-views-per-row 2 --augment-context \
+  --extra-train-manifest metadata/training_expansion.csv \
+  --square-validation-manifest metadata/comparison_validation.csv
+```
+
+Der Ausgangscheckpoint lässt sich mit dem `camera-position-30`-Befehl der [README](../README.md#bilder-und-kamera) erzeugen. Die übrigen acht historischen Checkpoints sind in der README und dem bisherigen [Ergebnisbericht](ergebnisse.md) beschrieben. Die Auswahl der endgültigen Vergleichsmodelle nutzt die gemeinsame Validierung. Die folgende Reproduktion schreibt eine separate Auswahl, damit die publizierte Auswahl mit den gemessenen Checkpoint-Prüfsummen erhalten bleibt.
+
+```sh
+python -m gesture.select_comparison \
+  --checkpoint runs/baseline/best.pt --checkpoint runs/augmentation/best.pt \
+  --checkpoint runs/linear-30/best.pt --checkpoint runs/mlp-30/best.pt \
+  --checkpoint runs/camera-context-30/best.pt --checkpoint runs/camera-position-30/best.pt \
+  --checkpoint runs/camera-position-expanded-30/best.pt \
+  --checkpoint runs/camera-position-expanded-without-extra-three-30/best.pt \
+  --checkpoint runs/comparison-finetune-last6/best.pt \
+  --checkpoint runs/comparison-finetune-all/best.pt \
+  --output runs/reproduced-selection.json
+```
+
+MediaPipe verwendet den gepinnten Hand Landmarker (FP16, Version 1) mit bis zu zwei Händen, CPU-Delegate und Detektions-, Handpräsenz- und Tracking-Konfidenz jeweils 0,5. Die vier langen Finger werden mechanisch über zwei Gelenkwinkel und die relative Distanz der Spitze zum Handgelenk klassifiziert. Der Daumen besitzt separate Winkel-, Abstands- und Seitenregeln. Der Regelvergleich testet drei vorab definierte Stufen der langen Finger (original/lockerer/strenger) und drei Stufen des Daumens, insgesamt neun Kombinationen. Die Geometrie, Schwellenwerte und Auswahlergebnisse sind in [finger_count.py](../gesture/finger_count.py), [select_comparison.py](../gesture/select_comparison.py) und [comparison_selection.json](../results/comparison_selection.json) dokumentiert. Die ausgewählte Regelvariante gilt für die gemeinsame Vergleichsaufgabe, der allgemeine 32-Kombinationen-Modus behält seine eigenen Standardeinstellungen.
+
+### Videos und Auswertung
+
+`gesture.compare_video` öffnet Dateien in einem gemeinsamen Fenster und verwendet automatisch die gespeicherte ROI und tatsächlichen Zeitstempel eigener Aufnahmen. `--roi x,y,side` legt für andere Videos ein festes Quadrat fest. Der Matrix- und Metrikvergleich `gesture.benchmark` prüft die Video-Prüfsummen und verarbeitet die inklusiven Frameintervalle sequenziell. Ein Manifest enthält `sample_id`, `source`, `group`, `person`, `file` (relativ zur Manifestdatei oder absolut), `expected`, `start_frame`, `end_frame`, `roi_x`, `roi_y`, `roi_side` und `sha256`. Weitere Metadaten wie `source_url` sind optional. Öffentliche Dateien können bei Bedarf anhand des festgelegten Links und Hashs geladen werden. Die Messung verarbeitet die ausgewählten Bilder und Videointervalle ohne die Quellvideos zu verändern.
+
+Vollständiger Lauf auf dem Projekt-Mac, mit den lokal vorhandenen und lizenzierten Aufnahmen:
+
+```sh
+"$HOME/.local/share/hand-gesture-recognition/venv-comparison/bin/python" -m gesture.benchmark \
+  --device cpu --video-manifest metadata/comparison_videos.csv \
+  --video-manifest "$HOME/.local/share/hand-gesture-recognition/external-videos/asl-citizen-four/comparison_segments.csv" \
+  --video-manifest captures/20261222-145917-d0wy2198/comparison_segments.csv \
+  --output runs/reproduced-comparison
+```
+
+Mit einer neu trainierten Auswahl `--selection runs/reproduced-selection.json` angeben. Andere Geräte können geringfügig andere Gewichte, Ausgaben und Zeitmessungen ergeben. Die öffentlichen WLASL- und HaGRID-Daten lassen sich unabhängig beziehen. Die privaten Webcam- und ASL-Citizen-Aufnahmen benötigen die lokal verfügbaren Originale und jeweiligen Nutzungsrechte. Die CSVs der Auswertung speichern Versuchskennungen, Soll- und Ist-Zahlen, Laufzeiten und Status. Die Bildtest- und Videostichproben werden im Bericht einzeln ausgewiesen.
+
 ## Dateien und Bedienung
 
 | Datei | Aufgabe |
@@ -90,11 +146,14 @@ Der Gegenversuch mit `--exclude-extra-class three` entfernt eine Klasse ausschli
 | [expand.py](../gesture/expand.py) | Trainingsbilder aus dem vorhandenen Archiv ergänzen |
 | [data.py](../gesture/data.py) | Bildvertrag, Manifestprüfung und Dataset |
 | [context.py](../gesture/context.py), [check_roi.py](../gesture/check_roi.py) | Zusätzliche quadratische Ausschnitte und Vergleich auf denselben Bildern |
-| [model.py](../gesture/model.py) | Eingefrorene Merkmale, eigener Kopf und Checkpoint-Laden |
+| [model.py](../gesture/model.py) | MobileNet-Merkmale, Fine-Tuning, eigener Kopf und Checkpoint-Laden |
 | [train.py](../gesture/train.py) | Training, Protokolle, Checkpoints und Laufzeitbudget |
 | [evaluate.py](../gesture/evaluate.py) | Metriken, Vorhersagetabellen, Abbildungen und Validierungsauswahl |
 | [predict.py](../gesture/predict.py) | Handausschnitt, Dokumentationsbeispiel und Kamera |
 | [record.py](../gesture/record.py), [roi.py](../gesture/roi.py) | Aufnahme ohne Einblendungen und gemeinsames Quadrat |
+| [benchmark_data.py](../gesture/benchmark_data.py), [select_comparison.py](../gesture/select_comparison.py) | Personengetrennte neue Quadrate, gemeinsame Validierung und Modellwahl |
+| [compare_video.py](../gesture/compare_video.py), [video.py](../gesture/video.py) | Videoimport und gemeinsame Vorschau |
+| [benchmark.py](../gesture/benchmark.py), [benchmark_metrics.py](../gesture/benchmark_metrics.py), [benchmark_figures.py](../gesture/benchmark_figures.py) | Gepaarte Bild-/Videomessung und Paper-Abbildungen |
 | [Tests zur Aufnahme](../tests/test_record.py) | MP4 mit synthetischen Kamerabildern, Ausschnitt, Bedienung und Abbruch |
 | [Tests](../tests/test_pipeline.py) | Daten- und Modellprüfungen, einschließlich Checkpoints beider Kopftypen |
 
@@ -104,7 +163,7 @@ Die beiden ursprünglichen Hauptläufe benötigen insgesamt etwa 115 Sekunden Tr
 
 ## Prüfungen und Grenzen
 
-25 automatisierte Tests bestanden. Die neue Aufnahme wurde mit synthetischen Kamerabildern und echtem MP4-Encoder und -Decoder geprüft. Der Praxistest der Aufnahme mit einer Hand steht aus. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, die bisherigen HaGRID-Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
+31 automatisierte Tests bestanden. Die Aufnahme wurde mit synthetischen Kamerabildern und echtem MP4-Encoder und -Decoder geprüft. Eine eigene Webcam-Aufnahme mit neun Darstellungen der 4 liegt vor. Die Vergleichstests prüfen die Bildzeitpunkte, ROI, Auswertungslogik, Datentrennung und gezielt freigegebenen Modellblöcke. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, die bisherigen HaGRID-Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
 
 Die Bildauswertung ist personengetrennt; der Live-Test bleibt eine qualitative Nutzereinschätzung. Insbesondere die Unterscheidung von three und peace ist in der eigenen Kamera unzuverlässiger. Die Zielgröße ist ein begrenzter Prototyp, kein Nachweis zuverlässiger Erkennung aller unbekannten Handhaltungen.
 

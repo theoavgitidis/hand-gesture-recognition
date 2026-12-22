@@ -1,0 +1,47 @@
+{
+  "archive_sha256": "575efb79315ee0de1415bbbacb0ded975ad156cb7c43b1538f27a91c29134861",
+  "seed": 42,
+  "hand_square_factor": 1.5,
+  "minimum_hand_short_side": 24,
+  "minimum_hand_long_side": 48,
+  "excluded_base_sha256": "abb5bd15fa1e05d300b0f61e1177f68d6e01da2052f6938f0ba64789faef1ad2",
+  "excluded_expansion_sha256": "49aa38a977ada2f208ed19a4fc09212a0e8a286c9a39f385ed11db6000f135f1",
+  "fresh_rejections": {
+    "no_square_fist": 292,
+    "no_square_palm": 81,
+    "no_square_three": 81,
+    "no_square_peace": 63,
+    "no_square_four": 77,
+    "no_square_one": 90
+  },
+  "comparison_validation": {
+    "sha256": "41f0211c97d47b39c5d9f0bfda534a408ff19c864ff747a12743ec87e0aedae8",
+    "samples": 478,
+    "persons": 288,
+    "padded_samples": 0,
+    "counts": {
+      "fist": 75,
+      "one": 75,
+      "peace": 75,
+      "three": 75,
+      "four": 74,
+      "palm": 74,
+      "no_gesture": 30
+    }
+  },
+  "comparison_holdout": {
+    "sha256": "1d062f0e30143b08433f6d2636c960d4ad899948a385960f84bde2f3164fc074",
+    "samples": 490,
+    "persons": 490,
+    "padded_samples": 0,
+    "counts": {
+      "fist": 70,
+      "one": 70,
+      "peace": 70,
+      "three": 70,
+      "four": 70,
+      "palm": 70,
+      "no_gesture": 70
+    }
+  }
+}

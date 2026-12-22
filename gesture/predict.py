@@ -7,7 +7,7 @@ import cv2
 import torch
 from PIL import Image
 
-from .common import choose_device, project_path
+from .common import choose_device, project_path, sha256_file
 from .data import ImageTransform, camera_image, padded_box
 from .model import load_checkpoint
 from .roi import DEFAULT_FRACTION, draw_square, square, validate_fraction
@@ -60,7 +60,7 @@ def webcam(index, model, transform, device, classes, roi_fraction=DEFAULT_FRACTI
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", help="Defaults to the model selected by validation in results/selected_model.json")
+    parser.add_argument("--checkpoint", help="Defaults to the final comparison model when available")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--image", help="Path to a hand crop; no automatic hand detection")
     source.add_argument("--example", choices=("fist", "one", "peace", "three", "four", "palm", "no_gesture"))
@@ -75,8 +75,15 @@ def main():
     if args.checkpoint:
         checkpoint_path = args.checkpoint
     else:
-        selection = json.loads(project_path("results/selected_model.json").read_text())
-        checkpoint_path = selection["checkpoint"]
+        comparison = project_path("results/comparison_selection.json")
+        if comparison.exists():
+            selection = json.loads(comparison.read_text())["mobilenet"]["selected"]
+            checkpoint_path = selection["checkpoint"]
+            if sha256_file(project_path(checkpoint_path)) != selection["sha256"]:
+                raise ValueError("The final checkpoint checksum differs; use --checkpoint for a reproducibly retrained model")
+        else:
+            selection = json.loads(project_path("results/selected_model.json").read_text())
+            checkpoint_path = selection["checkpoint"]
     model, checkpoint = load_checkpoint(project_path(checkpoint_path), device)
     transform = ImageTransform(checkpoint["preprocessing"])
     if args.camera is not None:

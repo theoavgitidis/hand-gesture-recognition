@@ -1,4 +1,4 @@
-"""Train a classification head using training and validation data."""
+"""Train a classification head or fine-tune MobileNet on training and validation data."""
 import argparse
 import csv
 import hashlib
@@ -15,15 +15,19 @@ from torch.utils.data import DataLoader, Sampler, TensorDataset
 from .common import choose_device, load_config, project_path, set_seed, sha256_file, write_json
 from .context import CONTEXT_SQUARES, TRAIN_POSITION_SQUARES, CameraContextDataset
 from .data import GestureDataset, load_manifest, validate_manifest
-from .model import GestureModel
+from .benchmark_data import SquareImageDataset, validate_validation
+from .model import GestureModel, load_checkpoint
 
 
 class TrainingPoolSampler(Sampler):
     """Draw the original per-class and negative-subtype quotas each epoch."""
 
-    def __init__(self, base_rows, pool_rows, views_per_row, seed):
+    def __init__(self, base_rows, pool_rows, views_per_row, seed, draws_per_base_row=None):
         counts = Counter((row["label"], row["negative_type"]) for row in base_rows)
-        self.quotas = {group: count * views_per_row for group, count in counts.items()}
+        draws = views_per_row if draws_per_base_row is None else draws_per_base_row
+        if not 1 <= draws <= views_per_row:
+            raise ValueError("Training draws per base sample must be between 1 and the number of views")
+        self.quotas = {group: count * draws for group, count in counts.items()}
         self.groups = defaultdict(list)
         for index, row in enumerate(pool_rows):
             start = index * views_per_row
@@ -87,14 +91,18 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
     import torchvision
     settings = config["training"]
     hidden_size = config["model"].get("hidden_size", 0)
+    unfreeze_last = config["model"].get("unfreeze_last", 0)
     selection_metric = settings.get("selection_metric", "macro_f1")
     cache_features = settings.get("cache_features", False)
     if settings["epochs"] < 1 or hidden_size < 0:
         raise ValueError("Epochs must be positive and hidden size must be nonnegative")
     if selection_metric not in ("accuracy", "macro_f1"):
         raise ValueError("Selection metric must be accuracy or macro_f1")
-    if cache_features and variant == "augmentation":
-        raise ValueError("Feature caching requires deterministic inputs; use baseline or a camera variant")
+    augment_context = settings.get("augment_context", False)
+    if cache_features and (variant == "augmentation" or augment_context or unfreeze_last):
+        raise ValueError("Feature caching requires deterministic inputs and frozen features")
+    if unfreeze_last < 0 or settings.get("backbone_lr", 0.0001) <= 0 or settings["learning_rate"] <= 0:
+        raise ValueError("Unfrozen block count must be nonnegative and learning rates positive")
     rows = load_manifest(config["paths"]["manifest"])
     validate_manifest(rows, config["classes"])
     digest = sha256_file(project_path(config["paths"]["manifest"]))
@@ -105,6 +113,12 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
         "camera-context": CONTEXT_SQUARES,
         "camera-position": (*CONTEXT_SQUARES, *TRAIN_POSITION_SQUARES),
     }.get(variant)
+    draws = settings.get("train_views_per_row")
+    validation_path = settings.get("square_validation_manifest")
+    if (augment_context or draws is not None or validation_path) and camera_squares is None:
+        raise ValueError("Context augmentation and square sampling settings require a camera variant")
+    if validation_path and smoke:
+        raise ValueError("Square validation requires a full training run")
     if camera_squares is not None:
         archive = project_path(config["dataset"]["archive"])
         if sha256_file(archive) != config["dataset"]["archive_sha256"]:
@@ -137,7 +151,15 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
     set_seed(config["seed"])
     torch.set_num_threads(4)
     device = choose_device(device_name)
-    model = GestureModel(len(config["classes"]), hidden_size=hidden_size).to(device)
+    initial_path = settings.get("initial_checkpoint")
+    if initial_path:
+        model, initial = load_checkpoint(project_path(initial_path), device)
+        if (initial["classes"] != config["classes"] or initial["preprocessing"] != config["preprocessing"]
+                or initial["manifest_sha256"] != digest or initial["config"]["model"].get("hidden_size", 0) != hidden_size):
+            raise ValueError("Initial checkpoint is incompatible with the experiment")
+    else:
+        model = GestureModel(len(config["classes"]), hidden_size=hidden_size).to(device)
+    model.unfreeze_last(unfreeze_last)
     initial_head_sha = hashlib.sha256(b"".join(value.detach().cpu().numpy().tobytes() for value in model.head.state_dict().values())).hexdigest()
     loaders = {}
     context_counts = {}
@@ -147,18 +169,27 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
         if smoke:
             selected = [row for label in config["classes"] for row in [r for r in selected if r["label"] == label][:2]]
         sampler = None
-        if extra and split == "train":
+        if (extra or draws is not None) and split == "train":
             pool = selected + extra
-            pool_sampler = sampler = TrainingPoolSampler(selected, pool, len(camera_squares) + 1, config["seed"])
+            pool_sampler = sampler = TrainingPoolSampler(selected, pool, len(camera_squares) + 1, config["seed"], draws)
             selected = pool
-        if camera_squares is not None:
-            data = CameraContextDataset(archive, selected, config["classes"], config["preprocessing"], camera_squares)
+        if validation_path and split == "val":
+            validation = load_manifest(validation_path)
+            validate_validation(validation, rows)
+            data = SquareImageDataset(archive, validation, config["classes"], config["preprocessing"])
+        elif camera_squares is not None:
+            data = CameraContextDataset(archive, selected, config["classes"], config["preprocessing"], camera_squares,
+                                        augment=augment_context and split == "train")
             context_counts[split] = data.view_counts
         else:
             data = GestureDataset(selected, config["classes"], config["preprocessing"], augment=variant == "augmentation" and split == "train")
         loaders[split] = DataLoader(data, batch_size=settings["batch_size"], shuffle=split == "train" and sampler is None, sampler=sampler,
                                     num_workers=settings["num_workers"], generator=torch.Generator().manual_seed(config["seed"]))
-    optimizer = torch.optim.AdamW(model.head.parameters(), lr=settings["learning_rate"], weight_decay=settings["weight_decay"])
+    parameters = [{"params": model.head.parameters(), "lr": settings["learning_rate"]}]
+    if unfreeze_last:
+        parameters.append({"params": [parameter for parameter in model.features.parameters() if parameter.requires_grad],
+                           "lr": settings.get("backbone_lr", 0.0001)})
+    optimizer = torch.optim.AdamW(parameters, weight_decay=settings["weight_decay"])
     budget_path = project_path(config["paths"]["runs"]) / "training_budget.json"
     budget = json.loads(budget_path.read_text()) if budget_path.exists() else {"elapsed_seconds": 0.0, "runs": []}
     remaining = 16 * 3600 - budget["elapsed_seconds"]
@@ -176,6 +207,10 @@ def train(config, variant, device_name="auto", run_name=None, smoke=False):
                 "config": config, "selection_metric": selection_metric}
     if context_counts:
         metadata["context_crops"] = {"squares": camera_squares, "views_before_fallback": context_counts}
+    if initial_path:
+        metadata["initial_checkpoint_sha256"] = sha256_file(project_path(initial_path))
+    if validation_path:
+        metadata["square_validation"] = {"manifest_sha256": sha256_file(project_path(validation_path)), "samples": len(loaders["val"].dataset)}
     if pool_sampler is not None:
         metadata["training_expansion"] = {
             "manifest_sha256": extra_digest, "additional_rows": len(extra),
@@ -235,6 +270,13 @@ def main():
     parser.add_argument("--hidden-size", type=int, help="Width of an optional hidden layer in the classifier")
     parser.add_argument("--selection-metric", choices=("accuracy", "macro_f1"))
     parser.add_argument("--cache-features", action="store_true", help="Extract frozen features once for deterministic images")
+    parser.add_argument("--initial-checkpoint", help="Warm-start a compatible saved classifier")
+    parser.add_argument("--unfreeze-last", type=int, help="Number of MobileNet feature blocks to fine-tune (BatchNorm running statistics fixed)")
+    parser.add_argument("--learning-rate", type=float, help="Classifier learning rate")
+    parser.add_argument("--backbone-lr", type=float, help="Learning rate of the unfrozen feature blocks")
+    parser.add_argument("--train-views-per-row", type=int, help="Number of views drawn per original training quota per epoch")
+    parser.add_argument("--augment-context", action="store_true", help="Rotate, jitter and flip camera-context training images")
+    parser.add_argument("--square-validation-manifest", help="Use the frozen common validation squares, without duplicated views")
     parser.add_argument("--extra-train-manifest", help="Draw the original class quotas from a larger, training-only pool")
     parser.add_argument("--exclude-extra-class", action="append", default=[],
                         help="Omit a class from the expansion while retaining its original training examples")
@@ -249,6 +291,14 @@ def main():
         config["training"]["selection_metric"] = args.selection_metric
     if args.cache_features:
         config["training"]["cache_features"] = True
+    if args.unfreeze_last is not None:
+        config["model"]["unfreeze_last"] = args.unfreeze_last
+    for key in ("initial_checkpoint", "learning_rate", "backbone_lr", "train_views_per_row", "square_validation_manifest"):
+        value = getattr(args, key)
+        if value is not None:
+            config["training"][key] = value
+    if args.augment_context:
+        config["training"]["augment_context"] = True
     if args.extra_train_manifest:
         config["training"]["extra_train_manifest"] = args.extra_train_manifest
     if args.exclude_extra_class:

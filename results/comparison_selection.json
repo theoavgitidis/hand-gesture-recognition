@@ -1,0 +1,243 @@
+{
+  "criterion": "validation macro-F1 over 0–5 and no number, then accuracy, then first candidate",
+  "validation_sha256": "41f0211c97d47b39c5d9f0bfda534a408ff19c864ff747a12743ec87e0aedae8",
+  "validation_samples": 478,
+  "mobilenet": {
+    "validation_device": "mps",
+    "candidates": [
+      {
+        "run_name": "baseline",
+        "best_epoch": 10,
+        "checkpoint": "runs/baseline/best.pt",
+        "sha256": "9aceeb2fa70511090d393d92b3197f3fab37d24b5bce98f9479bc83ceafb52eb",
+        "accuracy": 0.4769874476987448,
+        "macro_f1": 0.45766164596875025
+      },
+      {
+        "run_name": "augmentation",
+        "best_epoch": 10,
+        "checkpoint": "runs/augmentation/best.pt",
+        "sha256": "e9f8b0d8da7da951bc54836cf6059de9e91aec81f25682c1a2aae96e5afcd492",
+        "accuracy": 0.4351464435146444,
+        "macro_f1": 0.40435568170331726
+      },
+      {
+        "run_name": "linear-30",
+        "best_epoch": 29,
+        "checkpoint": "runs/linear-30/best.pt",
+        "sha256": "8a5993291b2cedf4cd67ebcd8682f812589c8098c9f4e349bbaca6e7a061d54e",
+        "accuracy": 0.50418410041841,
+        "macro_f1": 0.48333205055894674
+      },
+      {
+        "run_name": "mlp-30",
+        "best_epoch": 20,
+        "checkpoint": "runs/mlp-30/best.pt",
+        "sha256": "ec6fb450790dfdfcc4be5974942fe9a8e38a27d4904e1c8831a032870e0cd962",
+        "accuracy": 0.5334728033472803,
+        "macro_f1": 0.5182970943493566
+      },
+      {
+        "run_name": "camera-context-30",
+        "best_epoch": 24,
+        "checkpoint": "runs/camera-context-30/best.pt",
+        "sha256": "24aca65b2ceecab7ef1b614f95189fbca3ddfa37e0f5c316d35012ac3a098747",
+        "accuracy": 0.7280334728033473,
+        "macro_f1": 0.7307484139674564
+      },
+      {
+        "run_name": "camera-position-30",
+        "best_epoch": 12,
+        "checkpoint": "runs/camera-position-30/best.pt",
+        "sha256": "03b84aa22bcb2cc00268113438db818ec705052a48299b29c20e8bcfaac6672b",
+        "accuracy": 0.7280334728033473,
+        "macro_f1": 0.7324293235520827
+      },
+      {
+        "run_name": "camera-position-expanded-30",
+        "best_epoch": 17,
+        "checkpoint": "runs/camera-position-expanded-30/best.pt",
+        "sha256": "314872c8e615157eb756ec5fdc5b7861fd81df6a001fe6ef7f04417cb74f47a6",
+        "accuracy": 0.7573221757322176,
+        "macro_f1": 0.7593307909930098
+      },
+      {
+        "run_name": "camera-position-expanded-without-extra-three-30",
+        "best_epoch": 6,
+        "checkpoint": "runs/camera-position-expanded-without-extra-three-30/best.pt",
+        "sha256": "54a0cc391c50f7011591ebba3a11b8bd7c47f06316c7d7a88cdeabe638c00451",
+        "accuracy": 0.7364016736401674,
+        "macro_f1": 0.7375028411623404
+      },
+      {
+        "run_name": "comparison-finetune-last6",
+        "best_epoch": 12,
+        "checkpoint": "runs/comparison-finetune-last6/best.pt",
+        "sha256": "f4069e8916852d8d4da06a495bd09861db62f809754be500fe3d09734dafcb08",
+        "accuracy": 0.9602510460251046,
+        "macro_f1": 0.959677343940781
+      },
+      {
+        "run_name": "comparison-finetune-all",
+        "best_epoch": 10,
+        "checkpoint": "runs/comparison-finetune-all/best.pt",
+        "sha256": "6dc1c33b3db58646357e0e2a91db89cef86fe6711ec85b9eaed1e5f86b49186a",
+        "accuracy": 0.9560669456066946,
+        "macro_f1": 0.9568737789852254
+      }
+    ],
+    "selected": {
+      "run_name": "comparison-finetune-last6",
+      "best_epoch": 12,
+      "checkpoint": "runs/comparison-finetune-last6/best.pt",
+      "sha256": "f4069e8916852d8d4da06a495bd09861db62f809754be500fe3d09734dafcb08",
+      "accuracy": 0.9602510460251046,
+      "macro_f1": 0.959677343940781
+    }
+  },
+  "mediapipe": {
+    "model_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+    "candidates": [
+      {
+        "name": "fingers_original_thumb_original",
+        "thresholds": {
+          "pip_angle": 145,
+          "dip_angle": 128,
+          "long_reach": 1.1,
+          "thumb_angle": 138,
+          "thumb_distance": 0.62,
+          "thumb_side": 0.1,
+          "thumb_direction": 0.15
+        },
+        "accuracy": 0.8158995815899581,
+        "macro_f1": 0.8098029836073862
+      },
+      {
+        "name": "fingers_original_thumb_relaxed",
+        "thresholds": {
+          "pip_angle": 145,
+          "dip_angle": 128,
+          "long_reach": 1.1,
+          "thumb_angle": 130,
+          "thumb_distance": 0.56,
+          "thumb_side": 0.05,
+          "thumb_direction": 0.1
+        },
+        "accuracy": 0.8096234309623431,
+        "macro_f1": 0.8029072627945426
+      },
+      {
+        "name": "fingers_original_thumb_strict",
+        "thresholds": {
+          "pip_angle": 145,
+          "dip_angle": 128,
+          "long_reach": 1.1,
+          "thumb_angle": 145,
+          "thumb_distance": 0.68,
+          "thumb_side": 0.18,
+          "thumb_direction": 0.2
+        },
+        "accuracy": 0.8158995815899581,
+        "macro_f1": 0.8098029836073862
+      },
+      {
+        "name": "fingers_relaxed_thumb_original",
+        "thresholds": {
+          "pip_angle": 135,
+          "dip_angle": 120,
+          "long_reach": 1.05,
+          "thumb_angle": 138,
+          "thumb_distance": 0.62,
+          "thumb_side": 0.1,
+          "thumb_direction": 0.15
+        },
+        "accuracy": 0.8242677824267782,
+        "macro_f1": 0.8172122337258944
+      },
+      {
+        "name": "fingers_relaxed_thumb_relaxed",
+        "thresholds": {
+          "pip_angle": 135,
+          "dip_angle": 120,
+          "long_reach": 1.05,
+          "thumb_angle": 130,
+          "thumb_distance": 0.56,
+          "thumb_side": 0.05,
+          "thumb_direction": 0.1
+        },
+        "accuracy": 0.8179916317991632,
+        "macro_f1": 0.810316512913051
+      },
+      {
+        "name": "fingers_relaxed_thumb_strict",
+        "thresholds": {
+          "pip_angle": 135,
+          "dip_angle": 120,
+          "long_reach": 1.05,
+          "thumb_angle": 145,
+          "thumb_distance": 0.68,
+          "thumb_side": 0.18,
+          "thumb_direction": 0.2
+        },
+        "accuracy": 0.8242677824267782,
+        "macro_f1": 0.8172122337258944
+      },
+      {
+        "name": "fingers_strict_thumb_original",
+        "thresholds": {
+          "pip_angle": 155,
+          "dip_angle": 140,
+          "long_reach": 1.15,
+          "thumb_angle": 138,
+          "thumb_distance": 0.62,
+          "thumb_side": 0.1,
+          "thumb_direction": 0.15
+        },
+        "accuracy": 0.5188284518828452,
+        "macro_f1": 0.49870845071468
+      },
+      {
+        "name": "fingers_strict_thumb_relaxed",
+        "thresholds": {
+          "pip_angle": 155,
+          "dip_angle": 140,
+          "long_reach": 1.15,
+          "thumb_angle": 130,
+          "thumb_distance": 0.56,
+          "thumb_side": 0.05,
+          "thumb_direction": 0.1
+        },
+        "accuracy": 0.5125523012552301,
+        "macro_f1": 0.49288114399681493
+      },
+      {
+        "name": "fingers_strict_thumb_strict",
+        "thresholds": {
+          "pip_angle": 155,
+          "dip_angle": 140,
+          "long_reach": 1.15,
+          "thumb_angle": 145,
+          "thumb_distance": 0.68,
+          "thumb_side": 0.18,
+          "thumb_direction": 0.2
+        },
+        "accuracy": 0.5188284518828452,
+        "macro_f1": 0.49870845071468
+      }
+    ],
+    "selected": {
+      "name": "fingers_relaxed_thumb_original",
+      "thresholds": {
+        "pip_angle": 135,
+        "dip_angle": 120,
+        "long_reach": 1.05,
+        "thumb_angle": 138,
+        "thumb_distance": 0.62,
+        "thumb_side": 0.1,
+        "thumb_direction": 0.15
+      },
+      "accuracy": 0.8242677824267782,
+      "macro_f1": 0.8172122337258944
+    }
+  }
+}

@@ -18,6 +18,20 @@ CAPTURE_DELAY_MS = 1000
 
 
 @dataclass(frozen=True)
+class FingerThresholds:
+    pip_angle: float = 145
+    dip_angle: float = 128
+    long_reach: float = 1.10
+    thumb_angle: float = 138
+    thumb_distance: float = 0.62
+    thumb_side: float = 0.10
+    thumb_direction: float = 0.15
+
+
+DEFAULT_THRESHOLDS = FingerThresholds()
+
+
+@dataclass(frozen=True)
 class FingerReading:
     state: str
     extended: tuple[str, ...] | None = None
@@ -46,7 +60,7 @@ def image_pinch(pixels):
     return scale > 1e-8 and np.linalg.norm(pixels[4] - pixels[8]) <= 0.24 * scale
 
 
-def classify_fingers(points, image_points=None):
+def classify_fingers(points, image_points=None, thresholds=DEFAULT_THRESHOLDS):
     """Use normalized 3D geometry with separate rules for the thumb."""
     points = np.asarray(points, dtype=float)
     if points.shape != (21, 3) or not np.isfinite(points).all():
@@ -63,16 +77,17 @@ def classify_fingers(points, image_points=None):
         reach = np.linalg.norm(pip)
         if reach <= 1e-8 or not np.isfinite([first_bend, second_bend]).all():
             return FingerReading("uncertain")
-        long_fingers.append(first_bend >= 145 and second_bend >= 128 and np.linalg.norm(tip) >= 1.10 * reach)
+        long_fingers.append(first_bend >= thresholds.pip_angle and second_bend >= thresholds.dip_angle
+                            and np.linalg.norm(tip) >= thresholds.long_reach * reach)
 
     thumb_angle = angle(*points[2:5])
     if not np.isfinite(thumb_angle):
         return FingerReading("uncertain")
     thumb, index_base, pinky_base = points[[4, 5, 17]]
     thumb_side = index_base - pinky_base
-    thumb_extended = (thumb_angle >= 138 and np.linalg.norm(thumb - index_base) >= 0.62
-                      and np.dot(thumb - index_base, thumb_side) >= 0.10
-                      and np.dot(thumb - points[2], thumb_side) >= 0.15)
+    thumb_extended = (thumb_angle >= thresholds.thumb_angle and np.linalg.norm(thumb - index_base) >= thresholds.thumb_distance
+                      and np.dot(thumb - index_base, thumb_side) >= thresholds.thumb_side
+                      and np.dot(thumb - points[2], thumb_side) >= thresholds.thumb_direction)
     # Confirm a pinch in the image as well as in 3D to avoid suppressing an extended thumb nearby.
     pinch = (not long_fingers[0] and image_points is not None
              and np.linalg.norm(thumb - points[8]) < 0.76 and image_pinch(image_points))
@@ -80,13 +95,13 @@ def classify_fingers(points, image_points=None):
     return FingerReading("hand", tuple(name for name, extended in zip(FINGERS, votes, strict=True) if extended))
 
 
-def reading_from_detection(result, width, height):
+def reading_from_detection(result, width, height, thresholds=DEFAULT_THRESHOLDS):
     hands = result.hand_world_landmarks
     if len(hands) > 1:
         return FingerReading("multiple_hands")
     if len(hands) == 1:
         pixels = [(p.x * width, p.y * height) for p in result.hand_landmarks[0]] if result.hand_landmarks else None
-        return classify_fingers([(p.x, p.y, p.z) for p in hands[0]], pixels)
+        return classify_fingers([(p.x, p.y, p.z) for p in hands[0]], pixels, thresholds)
     return FingerReading("uncertain" if result.hand_landmarks else "no_hand")
 
 
@@ -121,12 +136,12 @@ def draw_overlay(cv2, frame, result, reading, trial, remaining_ms=None):
     return frame
 
 
-def detect(mp, cv2, detector, frame, timestamp=None):
+def detect(mp, cv2, detector, frame, timestamp=None, thresholds=DEFAULT_THRESHOLDS):
     data = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     image = mp.Image(image_format=mp.ImageFormat.SRGB, data=data)
     result = detector.detect(image) if timestamp is None else detector.detect_for_video(image, timestamp)
     height, width = frame.shape[:2]
-    return result, reading_from_detection(result, width, height)
+    return result, reading_from_detection(result, width, height, thresholds)
 
 
 def run_camera(mp, cv2, detector, index, headless, max_frames, benchmark):

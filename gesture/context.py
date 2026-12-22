@@ -70,12 +70,12 @@ def camera_views(archive, rows, squares=CONTEXT_SQUARES):
 
 
 class CameraContextDataset(Dataset):
-    def __init__(self, archive, rows, classes, preprocessing, squares=CONTEXT_SQUARES):
+    def __init__(self, archive, rows, classes, preprocessing, squares=CONTEXT_SQUARES, augment=False):
         indices = {label: index for index, label in enumerate(classes)}
         self.samples = []
         view_names = ("training_crop", *(name for name, _, _ in squares))
         self.view_counts = dict.fromkeys(view_names, 0)
-        self.transform = ImageTransform(preprocessing)
+        self.transform = ImageTransform(preprocessing, augment=augment, flip=augment)
         for row, views in zip(rows, camera_views(archive, rows, squares), strict=True):
             target = indices[row["label"]]
             for name, image in zip(view_names, views, strict=True):

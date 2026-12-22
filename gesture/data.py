@@ -36,12 +36,15 @@ def square_image(image, fill):
 
 
 class ImageTransform:
-    def __init__(self, config, augment=False):
+    def __init__(self, config, augment=False, flip=False):
         self.config = config
-        self.augmentation = transforms.Compose([
+        augmentations = [
             transforms.RandomRotation(config["rotation_degrees"], interpolation=transforms.InterpolationMode.BILINEAR, fill=tuple(config["fill"])),
             transforms.ColorJitter(brightness=config["brightness"], contrast=config["contrast"]),
-        ]) if augment else None
+        ]
+        if flip:
+            augmentations.append(transforms.RandomHorizontalFlip())
+        self.augmentation = transforms.Compose(augmentations) if augment else None
         self.tensor = transforms.Compose([transforms.ToTensor(), transforms.Normalize(config["mean"], config["std"])])
 
     def __call__(self, image):

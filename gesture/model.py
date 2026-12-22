@@ -1,4 +1,4 @@
-"""Frozen MobileNet features and a trainable gesture classifier."""
+"""MobileNet features, frozen by default, and a trainable gesture classifier."""
 from pathlib import Path
 
 import torch
@@ -36,10 +36,17 @@ class GestureModel(nn.Module):
 
     def train(self, mode=True):
         super().train(mode)
+        # Keep the pretrained BatchNorm running statistics fixed, including during fine-tuning.
         self.features.eval()
         return self
 
-    @torch.no_grad()
+    def unfreeze_last(self, count):
+        if not 0 <= count <= len(self.features):
+            raise ValueError(f"Unfreeze between 0 and {len(self.features)} feature blocks")
+        self.features.requires_grad_(False)
+        for index in range(len(self.features) - count, len(self.features)):
+            self.features[index].requires_grad_(True)
+
     def extract_features(self, inputs):
         return self.pool(self.features(inputs)).flatten(1)
 

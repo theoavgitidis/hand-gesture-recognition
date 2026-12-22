@@ -1,6 +1,6 @@
 # Projektplan
 
-Stand: 22.12.2026. **Videoaufnahme umgesetzt. Gemeinsamer Videoimport, quantitativer Vergleich und Paper offen.**
+Stand: 22.12.2026. **Videoaufnahme und gemeinsamer Videoimport umgesetzt. Modelle und Testprotokoll festgelegt, abschließende Auswertung vorbereitet.**
 Bestätigte Festlegungen stehen in [entscheidungen.md](entscheidungen.md).
 Alle nachfolgend ausdrücklich als Vorschlag gekennzeichneten Punkte sind noch offen.
 
@@ -8,28 +8,32 @@ Alle nachfolgend ausdrücklich als Vorschlag gekennzeichneten Punkte sind noch o
 
 Das Team vergleicht **MediaPipe Hand Landmarker mit eigenen Zählregeln** und **MobileNetV3-Small mit trainiertem Klassifikationskopf** quantitativ. Die [Aufnahme](../README.md#videos-mit-dem-mobilenet-quadrat-aufnehmen) verwendet das Quadrat der MobileNet-Demo. Beide Verfahren sollen später dieselben gespeicherten Videos auswerten. Bisherige HaGRID-Testwerte und die Trefferquote des geführten Zählversuchs stammen aus unterschiedlichen Aufgaben und Stichproben. Daraus lässt sich keine Rangfolge ableiten.
 
-## Vorschlag für den Videovergleich
+## Versuchsaufbau des quantitativen Vergleichs
 
-> Wie zuverlässig erkennen beide Verfahren die angezeigte Zahl von 0 bis 5 bei sechs festgelegten Handposen im selben Kameraausschnitt?
+> Wie unterscheiden sich die Genauigkeit, zeitliche Stabilität und Verarbeitungszeit von MediaPipe mit geometrischen Zählregeln und MobileNetV3-Small bei sechs festgelegten Handposen im selben RGB-Bildausschnitt?
 
-**Gemeinsame Aufgabe.** Für MobileNet die sechs [Zielposen](gesten.md) auf 0–5 abbilden, für MediaPipe die ermittelte Fingerzahl verwenden. Bei einer Zielpose zählt jede fehlende Zahl als Fehler, auch `no_gesture`, `no_hand`, `uncertain` oder `multiple_hands`. Eine Faust ergibt 0. Andere Kombinationen wie Daumen-hoch liegen außerhalb der gemeinsamen Aufgabe. Die korrekte Zahl belegt keine Erkennung der exakten Fingerkombination.
+**Gemeinsame Aufgabe.** Auf 0–5 ausgestreckte Finger abbilden. Die zugelassenen Eingaben sind die sechs [HaGRID-Zielposen](gesten.md) und Bilder ohne sichtbare Hand im Quadrat. MobileNet klassifiziert die sieben bisherigen Gestenklassen und gibt bei `no_gesture` keine Zahl aus. MediaPipe zählt die ausgestreckten Finger, `no_hand`, `uncertain` und `multiple_hands` ergeben ebenfalls keine Zahl. Jede fehlende Zahl bei einer Zielpose ist ein Fehler. Eine geschlossene Faust entspricht 0. Andere Fingerkombinationen (beispielsweise Daumen-hoch) liegen außerhalb dieser gemeinsamen Testaufgabe.
 
-**Aufnahmen.** Als überschaubare Serie schlagen wir zwei Personen mit je fünf neu angesetzten Clips pro Pose vor, also 60 Posenclips. Pro Person zusätzlich fünf Clips ohne Hand separat prüfen. Reihenfolge variieren, die Hand zwischen Clips absenken und die gewählte Pose jeweils rund drei Sekunden ruhig halten. Pro Person eine eigene Sitzung verwenden. Vorgaben, Handposition und technische Vollständigkeit vor Sichtung der Vorhersagen prüfen. Ungelabelte, unterbrochene, zu kurze oder falsch ausgeführte Clips dokumentieren und neu aufnehmen.
+**Modellwahl.** Das Team delegierte die verbleibenden Entscheidungen und die Finalisierung am 22.12.2026. Auf 478 aus der bisherigen Validierung erzeugten gemeinsamen Quadraten wurden acht frühere MobileNet-Checkpoints und zwei neue Fine-Tuning-Läufe verglichen. Für MediaPipe wurden neun vorab festgelegte Kombinationen aus jeweils drei geometrischen Regelvarianten geprüft. Auswahlkriterium ist der Macro-F1 über die sechs Zahlen und „keine Zahl“, danach Accuracy, bei Gleichstand die Reihenfolge der Kandidaten. Der [Auswahlbericht](../results/comparison_selection.json) fixiert Modelle, Schwellenwerte und Prüfsummen vor dem Test. Die neuen Testdaten sind bei keinem Trainings- oder Auswahlschritt verwendet worden.
 
-**Vergleich.** Vor der Testserie Modellstand (Vorschlag für MobileNet `camera-position-30`), Zählregeln und Messverfahren festhalten. Pro Clip denselben gespeicherten Ausschnitt und dieselben Frames chronologisch an beide Verfahren geben. MediaPipe-Tracking zu Clipbeginn zurücksetzen. Für die Hauptwertung das erste Bild ab 1.000 ms laut Aufnahmezeitstempel verwenden. Ein Clip ergibt einen Versuch. Die vielen ähnlichen Bilder darin liefern keine unabhängigen Versuche.
+**Bildtest.** 490 zusätzliche HaGRID-Bildausschnitte von 490 bisher unbenutzten Personen, je 70 für 0–5 und 70 ohne Hand. Die Personen, Bildkennungen und Dateiprüfsummen werden gegen Trainings-, Validierungs-, bisherige Test- und Dokumentationsdaten geprüft. Die annotierte Handbox ist die Grundlage für einen möglichst 1,5-fach so großen quadratischen Originalausschnitt (bezogen auf die längste Boxseite). Zweite annotierte Hände dürfen das Quadrat nicht schneiden. Hintergrundquadrate werden anhand der Annotationen gewählt. Der Auswahlalgorithmus gibt jeder Person höchstens ein Beispiel und erfüllt die Klassenquoten gemeinsam. Alle verwendeten Quadrate liegen vollständig in den RGB-Bildern. Die [eingefrorenen Indizes](../metadata/comparison_squares.json) sind aus dem gepinnten HaGRID-Archiv reproduzierbar.
+
+**Videotest.** 41 externe Videos mit visuell geprüften Zielposen (31 WLASL, 10 ASL Citizen). Die Stichprobe enthält die sechs Zahlen und 27 datensatzinterne Personenkennungen. Drei WLASL-Videos zeigen die 4 mit eng zusammenliegenden Fingern als zusätzlicher Formtest. Für jedes externe Video wurde ein festes Quadrat mit vollständig sichtbarer Fingerstellung und Handfläche sowie ein zusammenhängender Poseabschnitt vor Modellinferenz visuell ausgewählt. Die Quellvideos zeigen isolierte Gebärden, der Auswertungsabschnitt kann deshalb kurz sein. Eine Auswahl nach Modellvorhersagen findet nicht statt. Der [öffentliche Videoindex](../metadata/comparison_videos.csv) enthält die WLASL-Quellen und exakten Bildgrenzen. Die ASL-Citizen-Quellen bleiben gemäß ihrer Lizenz lokal.
+
+**Eigene Aufnahme.** Eine Webcam-Aufnahme mit 1.560 Bildern derselben Person enthält neun getrennte Darstellungen der 4 und sechs markierte leere Abschnitte. Sie wird mit exakt dem beim Aufnehmen gespeicherten 702 × 702 Pixel großen Quadrat geprüft. Die Zeitwerte stammen aus `frame_times_ms`. Es liegen keine eigenen gelabelten Wiederholungen der anderen Zahlen vor. Daher wird die eigene Aufnahme als ergänzender Praxistest ausgewertet.
+
+**Gleicher Eingang.** Die Bildausschnitte werden beiden Verfahren als identisches RGB-Material übergeben. MobileNet nutzt seine 224 × 224-Bildtransformation und ImageNet-Normalisierung, MediaPipe seine interne Vorverarbeitung. Auf Bildern wird der Hand Landmarker im IMAGE-Modus verwendet. Bei Videos werden alle Frames im annotierten Intervall chronologisch verarbeitet und das Tracking zu jedem Intervall neu initialisiert. Die Videoframes werden ohne Überlagerungen dekodiert. Bei den externen Videos ergibt sich die Zeit aus Bildnummer und dekodierter nomineller Bildrate.
 
 | Kriterium | Berechnung |
 | --- | --- |
-| **Hauptwert: Accuracy pro Clip** | Richtige Zahlen geteilt durch alle gültigen Posenclips. Zusätzlich die Differenz in Prozentpunkten und die Anzahlen „nur MediaPipe richtig“ und „nur MobileNet richtig“ berichten. |
-| Fehler nach Pose | Pro Zahl den Anteil korrekter Versuche (Recall) und eine Verwechslungsmatrix mit eigener Spalte „keine Zahl“ zeigen. Besonders 3 → 2 und 4 → 5 prüfen. |
-| Stabilität beim Halten | Von 1 bis 2 Sekunden die Wechsel zwischen aufeinanderfolgenden Ausgaben je Sekunde ermitteln, einschließlich Ausfällen. Pro Clip berechnen und über Clips mitteln. Eine dauerhaft falsche Zahl bleibt ein Fehler. |
-| Leere Bilder | Anteil leerer Clips, bei denen am Messzeitpunkt eine Zahl erscheint, getrennt von der Hauptwertung ausweisen. |
+| Primär: Accuracy pro Bild oder Videoabschnitt | Bei Videos entscheidet das Bild am nächsten zum zeitlichen Mittelpunkt des vorab gelabelten Intervalls. Bei Bildern entscheidet das einzige Bild. Jede positive Pose trägt genau einen Versuch bei. |
+| Fehler nach Pose | Recall je Zahl, Macro-Recall der vorhandenen sechs Zahlen und Verwechslungsmatrizen inklusive „keine Zahl“. |
+| Zeitliche Genauigkeit | Anteil korrekter Frames pro Poseabschnitt, anschließend gleichgewichtet über Abschnitte gemittelt. |
+| Stabilität beim Halten | Wechsel zwischen aufeinanderfolgenden Ausgaben einschließlich „keine Zahl“, geteilt durch die Dauer des Abschnitts. Es werden mindestens fünf Bilder und 0,25 Sekunden gefordert. |
+| Fehlerkennung in leeren Quadraten | Anteil der leeren Abschnitte bzw. Bilder, bei denen am Hauptmesspunkt eine Zahl erscheint. |
+| Verarbeitungslatenz | Median und 95. Perzentil der Wall-Clock-Latenz der CPU-Ausführung je Vorhersage (inklusive modellspezifischer Vor- und Nachverarbeitung) in Millisekunden. Das Dekodieren, Bildschirmausgabe und die Initialisierung des Modells werden außerhalb des Zeitintervalls ausgeführt. |
 
-Die Ergebnisse zusätzlich nach Person aufschlüsseln. Bei zwei Personen beschreiben die Werte diese Aufnahmeserie. Die Testclips bleiben von der Anpassung der Regeln und der Modellwahl ausgeschlossen.
-
-**Verfügbares externes Material.** 15 visuell geprüfte WLASL-Videos und zwei ASL-Citizen-Videos decken gemeinsam die sechs Zielposen ab. Drei weitere WLASL-Videos der 4 mit eng zusammenliegenden Fingern eignen sich für einen ergänzenden Robustheitstest. Die [Metadaten](../metadata/README.md#externe-videobeispiele-wlasl) dokumentieren Quellen und Zeitbereiche. Für einen ergänzenden Test sind die markierten Zeitintervalle und ein gemeinsamer Handausschnitt zu verwenden. Die jeweiligen Handpositionen und Posedauern können von unseren geplanten Aufnahmen abweichen. Es wurden noch keine Modellvorhersagen erfasst.
-
-**Eigene Probeaufnahme.** Eine erste Webcam-Aufnahme enthält 1.560 Bilder und neun getrennte Darstellungen der 4. In der Sichtprüfung wurden neun Poseintervalle sowie sechs leere Intervalle ausgewählt und mit Bildnummern und tatsächlichen Aufnahmezeiten lokal annotiert. Drei der ausgewählten Poseintervalle sind kürzer als eine Sekunde. Die übrigen werden vor einer Auswertung anhand der festgelegten Zeitfenster geprüft. Alle Abschnitte stammen von derselben Aufnahmesitzung. Für einen ausgewogenen Webcam-Vergleich fehlen Aufnahmen der anderen fünf Posen.
+Die gepaarte Differenz der Accuracy wird in Prozentpunkten und anhand von „nur MediaPipe richtig“, „nur MobileNet richtig“, „beide richtig“ und „beide falsch“ berichtet. Für den neuen Bildtest mit jeweils einer Person pro Bild sind Wilson-Intervalle sowie ein nach Klasse stratifizierter gepaarter Bootstrap für die Differenz und ein exakter McNemar-Test vorgesehen. Für die ausgewählten Videos mit wiederkehrenden Personen werden deskriptive Werte pro Stichprobe und Quelle berichtet. Eine repräsentative Aussage über Webcam-Nutzer oder statistische Unabhängigkeit aller Videoframes wäre aus diesen Aufnahmen nicht begründbar.
 
 ## Bisherige Aufgaben
 
@@ -137,7 +141,7 @@ Die Baseline erreicht 81,33 % Test-Accuracy und 0,8130 Macro-F1; die Augmentatio
 
 Der ursprüngliche Budgetrahmen umfasst insgesamt 5 Stunden aktive Planung/Umsetzung/Auswertung und 3 Stunden für das Paper. Bereits geleistete Arbeit ist darin enthalten; eine vollständige aktive Zeiterfassung wurde nicht geführt.
 Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS; einschließlich separatem Kurzlauf etwa 118 Sekunden. Diese Laufzeiten ersetzen keine Erfassung der aktiven Projektarbeit. Die Obergrenze zusätzlicher Trainingszeit bleibt 16 Stunden.
-Die Versuche mit eingefrorenem MobileNet sind im [Ergebnisbericht](ergebnisse.md) dokumentiert. Weiteres Fine-Tuning bleibt optional. Vorrang haben der gemeinsame Videovergleich und das Paper.
+Die Versuche mit eingefrorenem MobileNet sind im [Ergebnisbericht](ergebnisse.md) dokumentiert. Für den abschließenden Vergleich wurden zusätzlich zwei Fine-Tuning-Läufe durchgeführt. Der gemeinsame Video- und Bildtest verwendet den vorher festgelegten besten Validierungsstand.
 
 ## Finger zählen mit MediaPipe
 
@@ -158,8 +162,8 @@ Die Verteilung ist ein Schreibbudget, keine zusätzliche Formatvorgabe des Dozen
 
 ## Noch offene Abgabearbeit
 
-1. Videoimport für beide Verfahren ergänzen und mit Probeclips prüfen.
-2. Gemeinsame Aufgabe und Bewertungskriterien festlegen, Testserie aufnehmen und auswerten.
+1. Festgelegten Bild- und Videovergleich ausführen und Ergebnisse für das Paper bereitstellen.
+2. Messergebnisse und Reproduktionsanleitung prüfen.
 3. Vierseitiges IEEE-Paper mit Methoden, Ergebnissen und Grenzen erstellen.
 4. Teamdaten, Matrikelnummern und verbindliches Moodle-Datum ergänzen.
 5. Vorgeschriebene KI-Erklärung anhand des laufend gepflegten Protokolls ausfüllen.

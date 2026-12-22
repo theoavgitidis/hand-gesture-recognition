@@ -1,6 +1,33 @@
 # hand-gesture-recognition
 
-Wir vergleichen MediaPipe Hand Landmarker mit eigenen Zählregeln und MobileNetV3-Small quantitativ anhand derselben Webcam-Aufnahmen. Die Aufnahme ist implementiert. Videoimport und gemeinsame Auswertung stehen noch aus. Die bisherigen getrennten Tests beantworten die neue Forschungsfrage noch nicht. [Versuchsplan und vorgeschlagene Kriterien](docs/planung.md#vorschlag-für-den-videovergleich)
+Wir vergleichen MediaPipe Hand Landmarker mit eigenen Zählregeln und MobileNetV3-Small quantitativ anhand derselben RGB-Bildausschnitte. Grundlage sind ein neuer personengetrennter HaGRID-Test, 41 externe Videos und eine eigene Webcam-Aufnahme. [Versuchsaufbau und Kriterien](docs/planung.md#versuchsaufbau-des-quantitativen-vergleichs)
+
+## Beide Verfahren auf einem Video starten
+
+Die gemeinsame Umgebung enthält PyTorch, TorchVision, MediaPipe und OpenCV. Auf dem Mac kann sie lokal eingerichtet werden.
+
+```sh
+python3.13 -m venv "$HOME/.local/share/hand-gesture-recognition/venv-comparison"
+"$HOME/.local/share/hand-gesture-recognition/venv-comparison/bin/python" -m pip install -r requirements.txt
+source "$HOME/.local/share/hand-gesture-recognition/venv-comparison/bin/activate"
+```
+
+Das Video wird in einem Fenster mit dem ausgewerteten Quadrat und beiden Vorhersagen gezeigt. Die bei `gesture.record` gespeicherten ROI-Koordinaten werden automatisch verwendet. Sonstige Videos erhalten standardmäßig das zentrierte Quadrat. Mit `--roi x,y,side` lässt sich ein eigener Pixelbereich vorgeben.
+
+```sh
+"$HOME/.local/share/hand-gesture-recognition/venv-comparison/bin/python" -m gesture.compare_video --video PFAD_ZUM_VIDEO.mp4
+```
+
+Die Leertaste pausiert das Video und **q** beendet es. `--headless --output runs/video_predictions.csv` verarbeitet die Datei ohne Fenster und schreibt die gemeinsamen Vorhersagen. Die [Modellauswahl](results/comparison_selection.json) wurde vor der Testauswertung anhand der Validierungsdaten erstellt.
+
+Der Batchvergleich wird im Repositoryverzeichnis ausgeführt. Die öffentlichen WLASL-Dateien können aus dem eingefrorenen Index geladen werden, die eigene Aufnahme und ASL-Citizen-Videos über ihre lokalen Indizes hinzugefügt werden.
+
+```sh
+python -m gesture.benchmark --device cpu --video-manifest metadata/comparison_videos.csv --download-missing \
+  --output runs/reproduced-comparison
+```
+
+Der Befehl erzeugt den frischen HaGRID-Bildtest und die öffentliche Videomessung als Vorhersage-CSVs, Metriken und PDF-/PNG-Abbildungen. Das gepinnte HaGRID-Archiv wird mit `python -m gesture.prepare` bereitgestellt. Mit `--video-manifest` (mehrfach) können weitere annotierte Videos ausgewertet werden. Die [vollständige Reproduktionsanleitung](docs/implementierung.md#abschließender-vergleich) enthält auch Training und Modellwahl.
 
 ## Videos mit dem MobileNet-Quadrat aufnehmen
 
@@ -108,9 +135,9 @@ python -m gesture.predict --image PFAD_ZUM_HANDAUSSCHNITT.png
 python -m gesture.predict --camera 0
 ```
 
-Ohne `--checkpoint` wird das anhand der Validierung ausgewählte Modell aus results/selected_model.json verwendet. `--example` schneidet die Hand anhand der dokumentierten Originalannotation aus; `--image` erwartet bereits einen Handausschnitt. Eine automatische Handlokalisierung ist nicht enthalten.
+Ohne `--checkpoint` wird das abschließende Modell aus `results/comparison_selection.json` verwendet. Mit `--checkpoint runs/baseline/best.pt` lässt sich die frühere Baseline ausdrücklich laden. `--example` schneidet die Hand anhand der dokumentierten Originalannotation aus; `--image` erwartet bereits einen Handausschnitt. Eine automatische Handlokalisierung ist nicht enthalten.
 
-Für die Webcam variiert `camera-context-30` die Ausschnittgröße. Der bisher für die Demo verwendete Checkpoint `camera-position-30` ergänzt verschobene Ausschnitte:
+Für die Webcam variiert `camera-context-30` die Ausschnittgröße. Der frühere Demo-Checkpoint `camera-position-30` ergänzt verschobene Ausschnitte und dient als Startpunkt des abschließenden Fine-Tunings:
 
 ```sh
 python -m gesture.train --variant camera-context --run-name camera-context-30 --epochs 30 --hidden-size 128 --selection-metric accuracy --cache-features
@@ -145,7 +172,7 @@ Beim anschließenden Live-Versuch mit dem neuen Kopf funktionierten vor allem Fa
 
 Das zusätzliche Training mit verschobenen Ausschnitten steigerte die Accuracy auf diagonal verschobenen HaGRID-Ausschnitten von 64,6 % auf 68,9 %. Die Verwechslung von 4 mit 5 trat seltener auf. Der Nutzer berichtete im anschließenden Live-Test von einer deutlichen Verbesserung. In der Aufnahme sind vereinzelte Verwechslungen weiter sichtbar. [Positionsvergleich](docs/ergebnisse.md#einfluss-der-handposition)
 
-Mit 2.062 zusätzlichen HaGRID-Trainingsbeispielen stieg die Gesamt-Accuracy bei gleichem Updatebudget von 81,71 % auf 83,24 %. Die Erkennung von 3 verschlechterte sich auf den normalen Validierungsbildern und im anschließenden Live-Versuch. Für die Demo bleibt der ursprüngliche Positionslauf vorgesehen. [Vergleich mit mehr Trainingsdaten](docs/ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
+Mit 2.062 zusätzlichen HaGRID-Trainingsbeispielen stieg die Gesamt-Accuracy bei gleichem Updatebudget von 81,71 % auf 83,24 %. Die Erkennung von 3 verschlechterte sich auf den normalen Validierungsbildern und im anschließenden Live-Versuch. Der ursprüngliche Positionslauf diente als Startpunkt für das abschließende Fine-Tuning. [Vergleich mit mehr Trainingsdaten](docs/ergebnisse.md#vergleich-mit-mehr-hagrid-trainingsdaten)
 
 ## Prüfungen
 

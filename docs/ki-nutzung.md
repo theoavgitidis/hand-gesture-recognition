@@ -49,6 +49,8 @@ Auf die Frage „gibt es eventuell schon solche videos online?“ recherchierte 
 
 Auf den Auftrag, den EgoGesture-Antrag auszufüllen, rief Codex die [offizielle Zugangsvereinbarung](https://nlpr.ia.ac.cn/iva/yfzhang/datasets/agreement.txt) ab und erstellte daraus ein ausfüllbares PDF mit den vom Nutzer angegebenen Kontaktdaten und der überprüften Hochschulanschrift. Die Vereinbarung verlangt eine zeichnungsberechtigte Person der lizenznehmenden Organisation. Codex wies darauf hin. Das PDF bleibt außerhalb des Repositorys. Die Felder für Unterschrift und Datum sind offen.
 
+Auf die Bitte, weitere Videos mit exakt passenden Posen zu finden, prüfte Codex die sechs HaGRID-Referenzbilder und recherchierte öffentlich verfügbare Videodaten. Codex lud 100 kurze WLASL-Aufnahmen als Kandidaten und sichtete sie anhand von Frameübersichten. Außerdem wurden zwei öffentlich verfügbare Zählvideos und die UniData-Stichprobe betrachtet. Codex wählte 18 WLASL-Videos mit passenden Fingerstellungen und sichtbarer Handinnenseite aus, markierte visuell geeignete Zeitabschnitte, prüfte deren Dekodierbarkeit sowie die Änderungen zwischen aufeinanderfolgenden Bildern und erstellte einen [Quellenindex](../metadata/wlasl_video_candidates.csv). Ein Clip mit identischen Bildern wurde ausgeschlossen. Die Daten bleiben lokal, ein quantitativer Modellvergleich wurde noch nicht durchgeführt.
+
 ## Fortführung
 
 Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.

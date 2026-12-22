@@ -27,6 +27,8 @@ Das Team vergleicht **MediaPipe Hand Landmarker mit eigenen Zählregeln** und **
 
 Die Ergebnisse zusätzlich nach Person aufschlüsseln. Bei zwei Personen beschreiben die Werte diese Aufnahmeserie. Die Testclips bleiben von der Anpassung der Regeln und der Modellwahl ausgeschlossen.
 
+**Verfügbares externes Material.** 18 ausgewählte und visuell geprüfte WLASL-Videos decken die sechs Zielposen ab. Die [Metadaten](../metadata/README.md#externe-videobeispiele-wlasl) dokumentieren Zeitbereiche und Quellen. Für einen ergänzenden Test sind diese Zeitintervalle und ein gemeinsamer Handausschnitt zu verwenden. Die jeweiligen Handpositionen und Posedauern können von unseren geplanten Aufnahmen abweichen. Es wurden noch keine Modellvorhersagen erfasst.
+
 ## Bisherige Aufgaben
 
 Der aktuelle MediaPipe-Modus zählt 0–5 ausgestreckte Finger einer Hand bei beliebiger Fingerkombination. Ein eigener Zustand kennzeichnet ein Bild ohne erkannte Hand.

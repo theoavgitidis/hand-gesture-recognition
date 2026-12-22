@@ -1,10 +1,33 @@
 # Projektplan
 
-Stand: 01.12.2026. Phase: **MobileNet-Vergleich ausgewertet, MediaPipe-Zählmodus umgesetzt, Paper offen**.
+Stand: 22.12.2026. **Videoaufnahme umgesetzt. Gemeinsamer Videoimport, quantitativer Vergleich und Paper offen.**
 Bestätigte Festlegungen stehen in [entscheidungen.md](entscheidungen.md).
 Alle nachfolgend ausdrücklich als Vorschlag gekennzeichneten Punkte sind noch offen.
 
 ## Ziel und Grenzen
+
+Das Team vergleicht **MediaPipe Hand Landmarker mit eigenen Zählregeln** und **MobileNetV3-Small mit trainiertem Klassifikationskopf** quantitativ. Die [Aufnahme](../README.md#videos-mit-dem-mobilenet-quadrat-aufnehmen) verwendet das Quadrat der MobileNet-Demo. Beide Verfahren sollen später dieselben gespeicherten Videos auswerten. Bisherige HaGRID-Testwerte und die Trefferquote des geführten Zählversuchs stammen aus unterschiedlichen Aufgaben und Stichproben. Daraus lässt sich keine Rangfolge ableiten.
+
+## Vorschlag für den Videovergleich
+
+> Wie zuverlässig erkennen beide Verfahren die angezeigte Zahl von 0 bis 5 bei sechs festgelegten Handposen im selben Kameraausschnitt?
+
+**Gemeinsame Aufgabe.** Für MobileNet die sechs [Zielposen](gesten.md) auf 0–5 abbilden, für MediaPipe die ermittelte Fingerzahl verwenden. Bei einer Zielpose zählt jede fehlende Zahl als Fehler, auch `no_gesture`, `no_hand`, `uncertain` oder `multiple_hands`. Eine Faust ergibt 0. Andere Kombinationen wie Daumen-hoch liegen außerhalb der gemeinsamen Aufgabe. Die korrekte Zahl belegt keine Erkennung der exakten Fingerkombination.
+
+**Aufnahmen.** Als überschaubare Serie schlagen wir zwei Personen mit je fünf neu angesetzten Clips pro Pose vor, also 60 Posenclips. Pro Person zusätzlich fünf Clips ohne Hand separat prüfen. Reihenfolge variieren, die Hand zwischen Clips absenken und die gewählte Pose jeweils rund drei Sekunden ruhig halten. Pro Person eine eigene Sitzung verwenden. Vorgaben, Handposition und technische Vollständigkeit vor Sichtung der Vorhersagen prüfen. Ungelabelte, unterbrochene, zu kurze oder falsch ausgeführte Clips dokumentieren und neu aufnehmen.
+
+**Vergleich.** Vor der Testserie Modellstand (Vorschlag für MobileNet `camera-position-30`), Zählregeln und Messverfahren festhalten. Pro Clip denselben gespeicherten Ausschnitt und dieselben Frames chronologisch an beide Verfahren geben. MediaPipe-Tracking zu Clipbeginn zurücksetzen. Für die Hauptwertung das erste Bild ab 1.000 ms laut Aufnahmezeitstempel verwenden. Ein Clip ergibt einen Versuch. Die vielen ähnlichen Bilder darin liefern keine unabhängigen Versuche.
+
+| Kriterium | Berechnung |
+| --- | --- |
+| **Hauptwert: Accuracy pro Clip** | Richtige Zahlen geteilt durch alle gültigen Posenclips. Zusätzlich die Differenz in Prozentpunkten und die Anzahlen „nur MediaPipe richtig“ und „nur MobileNet richtig“ berichten. |
+| Fehler nach Pose | Pro Zahl den Anteil korrekter Versuche (Recall) und eine Verwechslungsmatrix mit eigener Spalte „keine Zahl“ zeigen. Besonders 3 → 2 und 4 → 5 prüfen. |
+| Stabilität beim Halten | Von 1 bis 2 Sekunden die Wechsel zwischen aufeinanderfolgenden Ausgaben je Sekunde ermitteln, einschließlich Ausfällen. Pro Clip berechnen und über Clips mitteln. Eine dauerhaft falsche Zahl bleibt ein Fehler. |
+| Leere Bilder | Anteil leerer Clips, bei denen am Messzeitpunkt eine Zahl erscheint, getrennt von der Hauptwertung ausweisen. |
+
+Die Ergebnisse zusätzlich nach Person aufschlüsseln. Bei zwei Personen beschreiben die Werte diese Aufnahmeserie. Die Testclips bleiben von der Anpassung der Regeln und der Modellwahl ausgeschlossen.
+
+## Bisherige Aufgaben
 
 Der aktuelle MediaPipe-Modus zählt 0–5 ausgestreckte Finger einer Hand bei beliebiger Fingerkombination. Ein eigener Zustand kennzeichnet ein Bild ohne erkannte Hand.
 
@@ -29,7 +52,7 @@ no_gesture ist eine reguläre Klasse. Eine geringe Modellkonfidenz allein ersetz
 
 - Insgesamt 8 Stunden aktive Projektarbeit, einschließlich Auswertung und Paper.
 - Bei Bedarf zusätzlich höchstens 16 Stunden Trainingslaufzeit; kein Ziel, dieses Budget auszuschöpfen.
-- Abgabe laut Nutzer in zwei Wochen, rechnerisch etwa am 15.12.2026. Das genaue Datum und die Uhrzeit aus Moodle sind noch einzutragen.
+- Die ursprüngliche Schätzung der Abgabefrist ist verstrichen. Verbindliches Datum und Uhrzeit aus Moodle sind noch offen.
 - Der vollständige Ansatz muss auf maximal vier IEEE-Seiten inklusive Abstract, Abbildungen und Referenzen darstellbar sein.
 
 ## Prüfungsanforderungen
@@ -49,7 +72,7 @@ Quelle: lokal vorliegende Aufgabenstellung „Abschlussprojekt: Künstliche Inte
 - Abgabe über Moodle; genaue Frist dort prüfen.
 - Bewertung: 60 Punkte Inhalt, 30 Punkte wissenschaftliches Arbeiten, 10 Punkte Dokumentation.
 
-## Umgesetzter Umfang
+## Bisherige MobileNet-Versuche
 
 Eine Anwendung für **eine Hand in einem festen Bildbereich**, ein kompakter Bildklassifikator und ein kontrollierter Vergleich.
 Die feste Bildregion erspart eine zusätzliche automatische Handlokalisierung.
@@ -94,7 +117,7 @@ Angewandte Datenregeln und Regeln für spätere Ergänzungen:
 - Eigene Kamerabilder in allen Klassen verwenden, damit die Datenquelle nicht zum Ersatzmerkmal für no_gesture wird.
 - Die bereits visuell geprüften Dokumentationsbilder und ihre Personen nicht als unangetasteten finalen Test verwenden; ihre Kennungen stehen im Quellenmanifest der Gestenübersicht.
 
-## Durchgeführte Auswertung
+## Durchgeführte HaGRID-Auswertung
 
 - Accuracy und Macro-F1 auf dem festen Testdatensatz.
 - Confusion-Matrix für alle sieben Klassen.
@@ -110,13 +133,7 @@ Die Baseline erreicht 81,33 % Test-Accuracy und 0,8130 Macro-F1; die Augmentatio
 
 Der ursprüngliche Budgetrahmen umfasst insgesamt 5 Stunden aktive Planung/Umsetzung/Auswertung und 3 Stunden für das Paper. Bereits geleistete Arbeit ist darin enthalten; eine vollständige aktive Zeiterfassung wurde nicht geführt.
 Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS; einschließlich separatem Kurzlauf etwa 118 Sekunden. Diese Laufzeiten ersetzen keine Erfassung der aktiven Projektarbeit. Die Obergrenze zusätzlicher Trainingszeit bleibt 16 Stunden.
-Die Verbesserung der Gesamt-Accuracy beginnt mit dem Klassifikationskopf bei eingefrorenem MobileNet. Fine-Tuning ist der darauffolgende Versuch. Trainingszeiten und Validierungsergebnisse stehen im [Ergebnisbericht](ergebnisse.md). Für das Paper bleibt das ursprüngliche Schreibbudget eingeplant.
-
-## Vorschlag für weitere MobileNet-Versuche
-
-1. `camera-position-30` und `camera-position-expanded-without-extra-three-30` auf denselben gelabelten Webcam-Versuchen vergleichen. Zehn unabhängig angesetzte Versuche pro Klasse ergeben 70 gemeinsame Testmomente. Die Klasse `no_gesture` enthält leere Ausschnitte und andere Handhaltungen. Pro Versuch wird ein festgelegter Zeitpunkt nach Beginn der Pose ausgewertet. Für die Modellauswahl Gesamt-Accuracy, Recall von 3 und die Anzahl der Verwechslungen 4 → 5 berücksichtigen.
-2. Einen Fine-Tuning-Lauf vom ausgewählten Checkpoint starten. Die letzten ein bis zwei MobileNet-Blöcke mit kleiner Lernrate trainieren und dabei Trainingsdaten, Ausschnitte und Validierung unverändert verwenden. Den neuen Checkpoint mit der Ausgangsversion vergleichen. Die Erkennung von 3 wird bei der Auswahl berücksichtigt.
-3. Beide Modelle vor der Abgabe auf einer neuen Webcam-Serie prüfen, idealerweise mit einer weiteren Person. Für einen unabhängigen Bildvergleich bisher ungenutzte HaGRID-Personen zurückhalten. Im Paper den Webcam-Vergleich und die bisherigen HaGRID-Ergebnisse mit ihren jeweiligen Prüfbedingungen berichten.
+Die Versuche mit eingefrorenem MobileNet sind im [Ergebnisbericht](ergebnisse.md) dokumentiert. Weiteres Fine-Tuning bleibt optional. Vorrang haben der gemeinsame Videovergleich und das Paper.
 
 ## Finger zählen mit MediaPipe
 
@@ -137,10 +154,11 @@ Die Verteilung ist ein Schreibbudget, keine zusätzliche Formatvorgabe des Dozen
 
 ## Noch offene Abgabearbeit
 
-1. Vierseitiges IEEE-Paper mit Methoden, Ergebnissen und Grenzen erstellen.
-2. Teamdaten, Matrikelnummern und verbindliches Moodle-Datum ergänzen.
-3. Vorgeschriebene KI-Erklärung anhand des laufend gepflegten Protokolls ausfüllen.
-4. Fine-Tuning nach dem Versuch mit eingefrorenem MobileNet gesondert untersuchen. Für einen unabhängigen Bildvergleich zusätzliche bisher ungenutzte Personen zurückhalten.
+1. Videoimport für beide Verfahren ergänzen und mit Probeclips prüfen.
+2. Gemeinsame Aufgabe und Bewertungskriterien festlegen, Testserie aufnehmen und auswerten.
+3. Vierseitiges IEEE-Paper mit Methoden, Ergebnissen und Grenzen erstellen.
+4. Teamdaten, Matrikelnummern und verbindliches Moodle-Datum ergänzen.
+5. Vorgeschriebene KI-Erklärung anhand des laufend gepflegten Protokolls ausfüllen.
 
 ## Pflege des Repositorys
 

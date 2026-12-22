@@ -1,11 +1,11 @@
 # Datensatzbewertung: HaGRID für feste Gesten
 
-Stand: 01.12.2026. Bewertungsgrundlage sind die aktuell gewählten festen HaGRID-Gesten.
+Stand: 22.12.2026. Diese Bewertung bezieht sich auf das Training von MobileNet.
 
 ## Eignung und Auswahl
 
-**HaGRID passt zu unserer jetzigen Aufgabe.** Die Zielklassen fist, one, peace, three, four und palm sind bereits vorhanden; hinzu kommt unsere Auffangklasse no_gesture.
-Der Nutzer hat sich ausdrücklich für feste, zum Datensatz passende Gesten entschieden. Die Zuordnung beliebiger Fingerkombinationen zu Zahlen ist damit kein aktuelles Ziel.
+**HaGRID passt zum Training für feste Posen.** Die Zielklassen fist, one, peace, three, four und palm sind bereits vorhanden; hinzu kommt unsere Auffangklasse no_gesture.
+Der MediaPipe-Modus zählt auch beliebige Fingerkombinationen. Für den [gemeinsamen Videovergleich](planung.md#vorschlag-für-den-videovergleich) ist eine Beschränkung auf die sechs festen Posen vorgeschlagen.
 Die [Gestenübersicht mit Originalbildern](gesten.md) definiert die Zielposen.
 
 Als Datenbasis ist der geprüfte Ausschnitt [cj-mills/hagrid-sample-30k-384p](https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p) ausgewählt, Revision `40b00da827c57b98efb5bc73f5abf49307c713d4`.

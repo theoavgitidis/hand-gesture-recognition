@@ -1,6 +1,6 @@
 # Bestätigte Entscheidungen
 
-Stand: 01.12.2026. Diese Datei enthält die aktuell gültigen Festlegungen.
+Stand: 22.12.2026. Diese Datei enthält die aktuell gültigen Festlegungen.
 Offene technische Vorschläge stehen im [Projektplan](planung.md).
 
 | ID | Entscheidung | Grundlage / Begründung |
@@ -22,5 +22,7 @@ Offene technische Vorschläge stehen im [Projektplan](planung.md).
 | D17 | Zuerst die Gesamt-Accuracy mit eingefrorenem MobileNet verbessern. Ein mögliches Fine-Tuning folgt danach als eigenes Experiment. | Vom Nutzer festgelegte Reihenfolge. Die erste Runde vergleicht Klassifikationsköpfe anhand der Gesamt-Accuracy auf der Validierung. [Ergebnisse](ergebnisse.md) |
 | D18 | Einen kontrollierten Versuch mit mehr HaGRID-Trainingsdaten vor dem Fine-Tuning durchführen. | Vom Nutzer bestätigt. Referenz ist `camera-position-30`. Die Validierungsbilder und das Updatebudget sind in beiden Läufen identisch. [Versuchsaufbau](implementierung.md#mehr-hagrid-trainingsdaten) |
 | D19 | Mit einem MediaPipe-Modus beliebige Fingerkombinationen zählen. Eine geschlossene Faust ist 0 und jeder ausgestreckte Finger einschließlich Daumen trägt 1 bei. | Neue Aufgabenstellung im Chat mit anschließender Freigabe zur Umsetzung. Die festen HaGRID-Gesten bleiben Grundlage des bisherigen MobileNet-Vergleichs. [Umsetzung](implementierung.md#finger-zählen-mit-mediapipe) |
+| D20 | MediaPipe mit Zählregeln und MobileNet quantitativ vergleichen. | Das Team hat diesen Vergleich als Schwerpunkt der Projektarbeit festgelegt. Die bisherigen separaten Ergebnisse bleiben als Vorversuche erhalten. |
+| D21 | Videos mit demselben Quadrat wie in der MobileNet-Demo aufnehmen und später gespeicherte Videos öffnen können. | Die Markierung hilft, die Hand im ausgewerteten Bereich zu halten. Der [Versuchsplan](planung.md#vorschlag-für-den-videovergleich) enthält Vorschläge für die noch offenen Bewertungskriterien. |
 
 Die [Umsetzung](implementierung.md) und [Ergebnisse](ergebnisse.md) sind dokumentiert. Das vierseitige Paper und die formalen Abgabedaten stehen noch aus.

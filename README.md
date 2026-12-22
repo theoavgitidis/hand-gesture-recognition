@@ -1,6 +1,20 @@
 # hand-gesture-recognition
 
-Lokaler Prototyp zur Erkennung fester statischer HaGRID-Gesten mit MobileNet sowie ein MediaPipe-Modus, der ausgestreckte Finger beliebiger Kombinationen zählt.
+Wir vergleichen MediaPipe Hand Landmarker mit eigenen Zählregeln und MobileNetV3-Small quantitativ anhand derselben Webcam-Aufnahmen. Die Aufnahme ist implementiert. Videoimport und gemeinsame Auswertung stehen noch aus. Die bisherigen getrennten Tests beantworten die neue Forschungsfrage noch nicht. [Versuchsplan und vorgeschlagene Kriterien](docs/planung.md#vorschlag-für-den-videovergleich)
+
+## Videos mit dem MobileNet-Quadrat aufnehmen
+
+Im Repositoryverzeichnis mit einer der beiden unten beschriebenen Python-Umgebungen starten. Für die Aufnahme genügt OpenCV. Auf dem eingerichteten Mac funktioniert folgender Aufruf.
+
+```sh
+"$HOME/.local/share/hand-gesture-recognition/venv/bin/python" -m gesture.record --camera 0
+```
+
+1. Im Vorschaufenster die ganze Hand mittig ins grüne Quadrat halten, ungefähr zwei Drittel der Quadrathöhe ausfüllen. Vor dem Start wird nichts gespeichert.
+2. Optional mit **0–5** die [vorgegebene Pose](docs/gesten.md) wählen oder mit **n** ein leeres Bild markieren. **0** steht für eine sichtbare Faust. Ohne Auswahl bleibt der Clip ungelabelt.
+3. **Leertaste** kurz drücken, die Pose halten und erneut die **Leertaste** zum Speichern drücken. Für jeden weiteren Clip die Vorgabe neu wählen. **q** speichert eine laufende Aufnahme und beendet das Fenster.
+
+Jede Sitzung erhält einen neuen Ordner in `captures/` (von Git ignoriert). Die MP4 enthält das **vollständige Kamerabild** einschließlich der Umgebung, ohne Ton, Rahmen oder Text. Die gleichnamige JSON-Datei dokumentiert Pose, Ausschnitt und Bildzeitpunkte. Auf einem synchronisierten Desktop kann der Systemdienst auch diesen Ordner synchronisieren. Mit `--output "$HOME/.local/share/hand-gesture-recognition/captures"` lässt sich ein Ziel außerhalb des Desktops wählen.
 
 ## Finger zählen mit MediaPipe
 
@@ -139,7 +153,7 @@ Mit 2.062 zusätzlichen HaGRID-Trainingsbeispielen stieg die Gesamt-Accuracy bei
 python -m pytest -q
 ```
 
-Zwölf Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, das Laden beider Kopftypen, die Auswahl der quadratischen Kontexte und die Verteilung der Trainingsansichten pro Epoche. Training, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
+Die automatisierten Tests prüfen unter anderem Aufnahme und Videoformat mit synthetischen Bildern, Fingerzählung, Datensplit-Leakage, Farbreihenfolge, das Laden beider Kopftypen, die Auswahl der quadratischen Kontexte und die Verteilung der Trainingsansichten pro Epoche. Training, Einzelbildmodus und Kamerazugriff wurden zusätzlich praktisch durchlaufen.
 
 ## Projekt und Dokumentation
 
@@ -151,6 +165,6 @@ Zwölf Tests prüfen unter anderem Datensplit-Leakage, Farbreihenfolge, das Lade
 - [Ergebnisse und Grenzen](docs/ergebnisse.md)
 - [KI-Nutzungsprotokoll](docs/ki-nutzung.md)
 
-Rahmen: insgesamt 8 Stunden aktive Projektarbeit, bei Bedarf höchstens 16 Stunden zusätzliche Trainingszeit, Abgabe in zwei Wochen laut ursprünglicher Vorgabe. Das verbindliche Moodle-Datum ist noch einzutragen. Das Paper darf maximal vier IEEE-Seiten inklusive allem umfassen; es ist noch nicht erstellt.
+Vorgesehen sind insgesamt 8 Stunden aktive Projektarbeit und bei Bedarf höchstens 16 Stunden zusätzliche Trainingszeit. Die verbindliche Moodle-Frist ist noch zu prüfen. Das Paper darf maximal vier IEEE-Seiten inklusive aller Inhalte umfassen und steht noch aus.
 
 Nicht mehr verwendeter Code und veraltete Dokumentation werden entfernt oder aktualisiert. Für berichtete Ergebnisse benötigte Trainings- und Auswertungsskripte bleiben erhalten. Datenquelle: [cj-mills/hagrid-sample-30k-384p](https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p); [HaGRID-Bildnachweis und Lizenz](docs/assets/hagrid/NOTICE.md).

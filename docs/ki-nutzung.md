@@ -1,12 +1,12 @@
 # Protokoll zur KI-Nutzung
 
-Stand: 01.12.2026.
+Stand: 22.12.2026.
 
 Dieses Protokoll hält tatsächlich erfolgte Unterstützung für die spätere Erklärung zur KI-Nutzung fest.
 Es ersetzt nicht die vom Kurs vorgeschriebene Vorlage und behauptet keine abschließende Prüfung durch die Studierenden.
 
 Werkzeug: Codex von OpenAI. Die genaue eingesetzte Modellkennung wurde nicht gesondert erfasst und darf nicht nachträglich geraten werden.
-Die folgenden Gesprächsinhalte stammen aus dem Projektchat vom 01.12.2026.
+Die ersten Einträge stammen aus dem Projektchat vom 01.12.2026.
 
 | Schritt | Nutzereingabe / Anlass | KI-Unterstützung und betroffene Inhalte | Status der fachlichen Prüfung |
 | --- | --- | --- | --- |
@@ -42,6 +42,8 @@ Nach dem Bericht des Nutzers, dass das Modell mit allen Zusatzdaten die 3 im Liv
 Auf die Frage nach beliebigen Fingerkombinationen erprobte Codex separat MediaPipe Hand Landmarker und geometrische Regeln auf einer kleinen Auswahl vorhandener HaGRID-Bilder. Die Beispielbilder dienten auch zum Einstellen der Regeln. Nach „continue“ erstellte Codex den Einzelbild- und Kameramodus, ergänzte die Prüfung eines Pinzettengriffs und implementierte den geführten Versuch für alle 32 Kombinationen. Codex prüfte Beispielszenen und den lokalen Kamerastart. Für die Wiederholung des geführten Versuchs ergänzte Codex nach Nutzerfeedback einen Countdown und blendete die Vorhersagen während der Aufnahme aus. [Implementierung](implementierung.md#finger-zählen-mit-mediapipe)
 
 Am 02.12.2026 untersuchte Codex einen vom Nutzer gemeldeten langsamen Kamerastart. Codex identifizierte ausgelagerte Dateien im synchronisierten Desktopverzeichnis, richtete eine lokale Python-Umgebung ein und ergänzte einen konfigurierbaren Modellspeicher. Codex prüfte die Bilderkennung und den Abruf eines Webcam-Bildes mit der neuen Umgebung. [Einrichtung](../README.md#finger-zählen-mit-mediapipe)
+
+Am 22.12.2026 legte das Team den quantitativen Vergleich von MediaPipe und MobileNet fest und beschrieb die geplante Videoaufnahme mit dem MobileNet-Quadrat und den späteren Videoimport. Codex ergänzte die Aufnahme mit optionalen Zielvorgaben und Zeitstempeln in `gesture/record.py`, teilte die Ausschnittberechnung über `gesture/roi.py` mit `gesture/predict.py` und ergänzte `tests/test_record.py`. Codex aktualisierte README und Projektdokumentation und schlug im [Projektplan](planung.md#vorschlag-für-den-videovergleich) eine gemeinsame Aufgabe, Stichprobe und Messgrößen vor. 25 Tests bestanden. Für die Aufnahme wurden synthetische Bildfolgen, ein OpenCV-Fenster und die MP4-Kodierung und -Dekodierung geprüft. Es gab noch keine gemeinsame Messung der beiden Verfahren.
 
 ## Fortführung
 

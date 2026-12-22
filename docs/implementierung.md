@@ -1,6 +1,16 @@
 # Implementierung und Reproduktion
 
-Stand: 01.12.2026. **Erster Prototyp implementiert und praktisch geprüft.** Die Umsetzung wurde vom Nutzer auf Grundlage des vorangehenden Entwurfs freigegeben.
+Stand: 22.12.2026. **Erster Prototyp implementiert und praktisch geprüft.** Die Umsetzung wurde vom Nutzer auf Grundlage des vorangehenden Entwurfs freigegeben.
+
+## Videoaufnahme für den Vergleich
+
+[Aufnahme](../gesture/record.py) und [MobileNet-Kamera](../gesture/predict.py) nutzen dieselbe [Berechnung und Darstellung des Quadrats](../gesture/roi.py). Die Seitenlänge ist der abgerundete Anteil der kürzeren Bildseite, standardmäßig 65 % (`--roi-fraction 0.65`). Bei 1280 × 720 Pixeln ergibt das 468 × 468 Pixel ab (406, 126). Das grüne Quadrat und die Bedienhinweise erscheinen nur auf einer Kopie für die Vorschau. Die Kamera liefert das ungespiegelte Vollbild für die MP4-Kodierung mit `mp4v`. Es läuft keine Erkennung während der Aufnahme.
+
+Die [Bedienung](../README.md#videos-mit-dem-mobilenet-quadrat-aufnehmen) erlaubt mehrere Clips pro Sitzung. Zu jeder MP4 gehört eine JSON-Datei mit demselben Basisnamen. Vor dem Schreiben dieser Datei prüft der Rekorder die Bildzahl und Bildgröße im MP4-Container.
+
+- `expected` enthält die gewählte Vorgabe (`fist` bis `palm`, `empty` oder `null` für freie Aufnahmen). Sie muss vor der Auswertung anhand der Aufnahme kontrolliert werden. `interrupted` kennzeichnet einen vorzeitigen Abbruch, etwa bei Kameraausfall.
+- `width`, `height` und `roi` dokumentieren das Vollbild und die Pixelkoordinaten. Der entsprechende Ausschnitt in jedem dekodierten Frame ist `frame[y:y+side, x:x+side]`.
+- `fps` ist die nominelle Rate der MP4-Datei laut Kamera, ersatzweise 30. `frame_times_ms` enthält für jedes Bild die Zeit beim Auslesen relativ zum ersten Bild, gemessen mit einer monotonen Uhr. Beim späteren Videovergleich diese Werte für die Messzeitpunkte verwenden. Bildabstände können schwanken.
 
 ## Finger zählen mit MediaPipe
 
@@ -84,6 +94,8 @@ Der Gegenversuch mit `--exclude-extra-class three` entfernt eine Klasse ausschli
 | [train.py](../gesture/train.py) | Training, Protokolle, Checkpoints und Laufzeitbudget |
 | [evaluate.py](../gesture/evaluate.py) | Metriken, Vorhersagetabellen, Abbildungen und Validierungsauswahl |
 | [predict.py](../gesture/predict.py) | Handausschnitt, Dokumentationsbeispiel und Kamera |
+| [record.py](../gesture/record.py), [roi.py](../gesture/roi.py) | Aufnahme ohne Einblendungen und gemeinsames Quadrat |
+| [Tests zur Aufnahme](../tests/test_record.py) | MP4 mit synthetischen Kamerabildern, Ausschnitt, Bedienung und Abbruch |
 | [Tests](../tests/test_pipeline.py) | Daten- und Modellprüfungen, einschließlich Checkpoints beider Kopftypen |
 
 Installation und funktionierende Befehle stehen zentral in der [README](../README.md). Rohdaten/Ausschnitte und Gewichte liegen lokal in data/ und runs/. Kleine Metadaten und Ergebnisse werden versioniert.
@@ -92,7 +104,7 @@ Die beiden ursprünglichen Hauptläufe benötigen insgesamt etwa 115 Sekunden Tr
 
 ## Prüfungen und Grenzen
 
-Zwölf automatisierte Tests bestanden. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, alle Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
+25 automatisierte Tests bestanden. Die neue Aufnahme wurde mit synthetischen Kamerabildern und echtem MP4-Encoder und -Decoder geprüft. Der Praxistest der Aufnahme mit einer Hand steht aus. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, die bisherigen HaGRID-Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
 
 Die Bildauswertung ist personengetrennt; der Live-Test bleibt eine qualitative Nutzereinschätzung. Insbesondere die Unterscheidung von three und peace ist in der eigenen Kamera unzuverlässiger. Die Zielgröße ist ein begrenzter Prototyp, kein Nachweis zuverlässiger Erkennung aller unbekannten Handhaltungen.
 

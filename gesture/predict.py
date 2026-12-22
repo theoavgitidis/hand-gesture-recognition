@@ -10,6 +10,7 @@ from PIL import Image
 from .common import choose_device, project_path
 from .data import ImageTransform, camera_image, padded_box
 from .model import load_checkpoint
+from .roi import DEFAULT_FRACTION, draw_square, square, validate_fraction
 
 DISPLAY_NAMES = {"fist": "0 / Faust", "one": "1", "peace": "2 / peace", "three": "3", "four": "4", "palm": "5", "no_gesture": "keine Zielgeste"}
 
@@ -21,13 +22,12 @@ def classify(image, model, transform, device, classes):
     return {"label": classes[index], "score": probabilities[index], "scores": dict(zip(classes, probabilities))}
 
 
-def webcam(index, model, transform, device, classes, roi_fraction=0.65, headless=False, max_frames=0):
-    if not 0 < roi_fraction <= 1:
-        raise ValueError("--roi-fraction must be in (0, 1]")
+def webcam(index, model, transform, device, classes, roi_fraction=DEFAULT_FRACTION, headless=False, max_frames=0):
     if headless and max_frames <= 0:
         raise ValueError("Headless camera checks require --max-frames")
     if max_frames < 0:
         raise ValueError("--max-frames must be non-negative")
+    validate_fraction(roi_fraction)
     camera = cv2.VideoCapture(index)
     try:
         if not camera.isOpened():
@@ -38,12 +38,11 @@ def webcam(index, model, transform, device, classes, roi_fraction=0.65, headless
             if not available:
                 raise RuntimeError("Kein Kamerabild empfangen.")
             height, width = frame.shape[:2]
-            side = int(min(width, height) * roi_fraction)
-            x, y = (width - side) // 2, (height - side) // 2
+            x, y, side = square(width, height, roi_fraction)
             result = classify(camera_image(frame[y:y + side, x:x + side]), model, transform, device, classes)
             frames += 1
             if not headless:
-                cv2.rectangle(frame, (x, y), (x + side, y + side), (0, 220, 0), 2)
+                draw_square(frame, (x, y, side))
                 text = f'{DISPLAY_NAMES.get(result["label"], result["label"])} | Score {result["score"]:.2f}'
                 cv2.putText(frame, text, (15, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 220, 0), 2)
                 cv2.putText(frame, "3: Zeige-, Mittel-, Ringfinger | q: beenden", (15, height - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 220, 0), 1)
@@ -67,7 +66,7 @@ def main():
     source.add_argument("--example", choices=("fist", "one", "peace", "three", "four", "palm", "no_gesture"))
     source.add_argument("--camera", type=int)
     parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
-    parser.add_argument("--roi-fraction", type=float, default=0.65)
+    parser.add_argument("--roi-fraction", type=float, default=DEFAULT_FRACTION)
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--max-frames", type=int, default=0)
     args = parser.parse_args()

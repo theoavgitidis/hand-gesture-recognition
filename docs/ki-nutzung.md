@@ -58,3 +58,5 @@ Auf die Nachfrage „passt des mit der 4?“ verglich Codex je ein Bild aus den 
 Bei weiteren Arbeiten tatsächliche Prompts bzw. eindeutig zuordenbare Gesprächsschritte, erzeugte oder geänderte Dateien, wesentliche Übernahmen und durchgeführte Prüfungen ergänzen.
 Für Modelltraining und Ergebnisanalyse später insbesondere festhalten, welche Skripte und Auswertungen KI-unterstützt entstanden sind.
 Eine genaue Modellkennung ergänzen, falls sie zuverlässig verfügbar ist.
+
+Auf Bitte des Nutzers bezog Codex die beiden ASL-Citizen-Videos und eine neue eigene Webcam-Aufnahme in die Vorbereitung des Videovergleichs ein. Codex sichtete das Aufnahmequadrat anhand von Bildübersichten im Abstand von einer Sekunde und einer Viertelsekunde, markierte neun Wiederholungen der 4 sowie sechs leere Intervalle und speicherte die Sichtungsannotation neben dem lokalen Video. Die Bildnummern der Intervallgrenzen wurden durch Dekodierung geprüft. Zwischenbilder wurden stichprobenartig betrachtet. Es wurden noch keine Modellvorhersagen erfasst.

@@ -29,6 +29,8 @@ Die Ergebnisse zusätzlich nach Person aufschlüsseln. Bei zwei Personen beschre
 
 **Verfügbares externes Material.** 15 visuell geprüfte WLASL-Videos und zwei ASL-Citizen-Videos decken gemeinsam die sechs Zielposen ab. Drei weitere WLASL-Videos der 4 mit eng zusammenliegenden Fingern eignen sich für einen ergänzenden Robustheitstest. Die [Metadaten](../metadata/README.md#externe-videobeispiele-wlasl) dokumentieren Quellen und Zeitbereiche. Für einen ergänzenden Test sind die markierten Zeitintervalle und ein gemeinsamer Handausschnitt zu verwenden. Die jeweiligen Handpositionen und Posedauern können von unseren geplanten Aufnahmen abweichen. Es wurden noch keine Modellvorhersagen erfasst.
 
+**Eigene Probeaufnahme.** Eine erste Webcam-Aufnahme enthält 1.560 Bilder und neun getrennte Darstellungen der 4. In der Sichtprüfung wurden neun Poseintervalle sowie sechs leere Intervalle ausgewählt und mit Bildnummern und tatsächlichen Aufnahmezeiten lokal annotiert. Drei der ausgewählten Poseintervalle sind kürzer als eine Sekunde. Die übrigen werden vor einer Auswertung anhand der festgelegten Zeitfenster geprüft. Alle Abschnitte stammen von derselben Aufnahmesitzung. Für einen ausgewogenen Webcam-Vergleich fehlen Aufnahmen der anderen fünf Posen.
+
 ## Bisherige Aufgaben
 
 Der aktuelle MediaPipe-Modus zählt 0–5 ausgestreckte Finger einer Hand bei beliebiger Fingerkombination. Ein eigener Zustand kennzeichnet ein Bild ohne erkannte Hand.

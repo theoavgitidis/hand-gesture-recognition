@@ -2,6 +2,16 @@
 
 Wir vergleichen MediaPipe Hand Landmarker mit eigenen Zählregeln und MobileNetV3-Small quantitativ anhand derselben RGB-Bildausschnitte. Grundlage sind ein neuer personengetrennter HaGRID-Test, 41 externe Videos und eine eigene Webcam-Aufnahme. [Versuchsaufbau und Kriterien](docs/planung.md#versuchsaufbau-des-quantitativen-vergleichs)
 
+**Projektstand:** Der abschließende Vergleich ist ausgewertet. Für das Schreiben des Papers gibt es eine [kompakte Übergabe](docs/paper-handoff.md) und einen [vollständigen Ergebnisbericht](docs/ergebnisse.md#abschließender-gemeinsamer-vergleich-22122026).
+
+| Test | MediaPipe | MobileNet |
+| --- | ---: | ---: |
+| HaGRID (420 positive Bilder neuer Personen) | 78,57 % | 94,52 % |
+| Externe Referenzvideos (41) | 87,80 % | 78,05 % |
+| Eigene Webcam (9 Wiederholungen der 4) | 9/9 | 9/9 |
+
+Die Metriken nach Geste, Fehlerkennung, Stabilität, Latenz und gepaarte statistische Auswertung stehen in [results/final_comparison](results/final_comparison). Dort liegen auch die fünf für das Paper vorbereiteten PDF-Abbildungen. Die Modelle wurden vor dem Test auf gemeinsamen Validierungsdaten ausgewählt.
+
 ## Beide Verfahren auf einem Video starten
 
 Die gemeinsame Umgebung enthält PyTorch, TorchVision, MediaPipe und OpenCV. Auf dem Mac kann sie lokal eingerichtet werden.
@@ -27,7 +37,7 @@ python -m gesture.benchmark --device cpu --video-manifest metadata/comparison_vi
   --output runs/reproduced-comparison
 ```
 
-Der Befehl erzeugt den frischen HaGRID-Bildtest und die öffentliche Videomessung als Vorhersage-CSVs, Metriken und PDF-/PNG-Abbildungen. Das gepinnte HaGRID-Archiv wird mit `python -m gesture.prepare` bereitgestellt. Mit `--video-manifest` (mehrfach) können weitere annotierte Videos ausgewertet werden. Die [vollständige Reproduktionsanleitung](docs/implementierung.md#abschließender-vergleich) enthält auch Training und Modellwahl.
+Der Befehl wertet den neuen HaGRID-Bildtest und die öffentlichen Videoabschnitte aus und exportiert Vorhersage-CSVs, Metriken und PDF-/PNG-Abbildungen. Das gepinnte HaGRID-Archiv wird mit `python -m gesture.prepare` bereitgestellt. Mit `--video-manifest` (mehrfach) können weitere annotierte Videos ausgewertet werden. Die [vollständige Reproduktionsanleitung](docs/implementierung.md#abschließender-vergleich) enthält Training und Modellwahl für einen neuen Checkout. Nach der erneuten Modellwahl `--selection runs/reproduced-selection.json` verwenden. Die veröffentlichten Abbildungen lassen sich mit `python -m gesture.benchmark_figures --results results/final_comparison` auch direkt aus den gespeicherten Messergebnissen erzeugen.
 
 ## Videos mit dem MobileNet-Quadrat aufnehmen
 
@@ -153,7 +163,7 @@ macOS muss den Kamerazugriff für die startende Anwendung freigeben. Ein kurzer 
 python -m gesture.predict --camera 0 --headless --max-frames 1
 ```
 
-## Gemessene Ergebnisse
+## Ergebnisse der frühen MobileNet-Versuche
 
 Ein Durchlauf je Variante, 525 Testbeispiele von 320 Personen, 75 Beispiele pro Klasse:
 
@@ -184,6 +194,7 @@ Die automatisierten Tests prüfen unter anderem Aufnahme und Videoformat mit syn
 
 ## Projekt und Dokumentation
 
+- [Paper-Übergabe mit Ergebnissen und Quellen](docs/paper-handoff.md)
 - [Aktueller Projektplan und Prüfungsanforderungen](docs/planung.md)
 - [Technische Umsetzung und Befehle](docs/implementierung.md)
 - [Entscheidungen](docs/entscheidungen.md)

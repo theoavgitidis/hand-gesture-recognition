@@ -10,8 +10,8 @@
 - Berücksichtige insgesamt 8 Stunden aktive Arbeit, höchstens 16 Stunden zusätzliche Trainingslaufzeit und ein Paper mit maximal vier Seiten.
 - Der aktuelle MediaPipe-Versuch zählt 0–5 ausgestreckte Finger einer Hand für beliebige Kombinationen. Ein Daumen allein zählt als 1. Keine erkannte Hand erhält einen eigenen Zustand.
 - Der bisherige MobileNet-Vergleich erkennt feste HaGRID-Gesten: fist, one, peace, three, four und palm, ergänzt um no_gesture. Seine Klassen und Bewertungsdaten bleiben Grundlage der vorhandenen Ergebnisse. Die ursprünglichen Posen sind in docs/gesten.md definiert.
-- Die Implementierung wurde vom Nutzer freigegeben. Der erste Prototyp, beide Trainingsvarianten und die Auswertung sind umgesetzt; das Paper ist noch offen.
-- Der finale Test wurde bereits ausgewertet. Neue Modelländerungen als explorative Weiterentwicklung kennzeichnen oder zusätzlich unabhängig prüfen; vorhandene Ergebnisnachweise erhalten.
+- Die Implementierung und die autonome Auswahl weiterer Modellvarianten wurden vom Nutzer freigegeben. Der abschließende gemeinsame Bild- und Videovergleich sowie die Paper-Übergabe sind umgesetzt. Das Paper ist noch offen.
+- Die früheren Tests und der neue unabhängige HaGRID-/Videovergleich wurden ausgewertet. Die finalen Modelle wurden in Commit `ab7b019` vor der Messung fixiert. Neue Modelländerungen als explorative Weiterentwicklung kennzeichnen oder zusätzlich unabhängig prüfen. Vorhandene Ergebnisnachweise erhalten.
 
 ## Git und Pflege
 

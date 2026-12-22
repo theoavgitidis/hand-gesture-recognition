@@ -1,12 +1,12 @@
 # Projektplan
 
-Stand: 22.12.2026. **Videoaufnahme und gemeinsamer Videoimport umgesetzt. Modelle und Testprotokoll festgelegt, abschließende Auswertung vorbereitet.**
+Stand: 22.12.2026. **Implementierung und abschließender quantitativer Vergleich abgeschlossen. Paper-Übergabe verfügbar.**
 Bestätigte Festlegungen stehen in [entscheidungen.md](entscheidungen.md).
 Alle nachfolgend ausdrücklich als Vorschlag gekennzeichneten Punkte sind noch offen.
 
 ## Ziel und Grenzen
 
-Das Team vergleicht **MediaPipe Hand Landmarker mit eigenen Zählregeln** und **MobileNetV3-Small mit trainiertem Klassifikationskopf** quantitativ. Die [Aufnahme](../README.md#videos-mit-dem-mobilenet-quadrat-aufnehmen) verwendet das Quadrat der MobileNet-Demo. Beide Verfahren sollen später dieselben gespeicherten Videos auswerten. Bisherige HaGRID-Testwerte und die Trefferquote des geführten Zählversuchs stammen aus unterschiedlichen Aufgaben und Stichproben. Daraus lässt sich keine Rangfolge ableiten.
+Das Team vergleicht **MediaPipe Hand Landmarker mit eigenen Zählregeln** und **MobileNetV3-Small mit trainiertem Klassifikationskopf** quantitativ. Die [Aufnahme](../README.md#videos-mit-dem-mobilenet-quadrat-aufnehmen) verwendet das Quadrat der MobileNet-Demo. Beide Verfahren werten dieselben gespeicherten Videos aus. Bisherige HaGRID-Testwerte und die Trefferquote des geführten Zählversuchs stammen aus unterschiedlichen Aufgaben und Stichproben. Daraus lässt sich keine Rangfolge ableiten.
 
 ## Versuchsaufbau des quantitativen Vergleichs
 
@@ -16,7 +16,7 @@ Das Team vergleicht **MediaPipe Hand Landmarker mit eigenen Zählregeln** und **
 
 **Modellwahl.** Das Team delegierte die verbleibenden Entscheidungen und die Finalisierung am 22.12.2026. Auf 478 aus der bisherigen Validierung erzeugten gemeinsamen Quadraten wurden acht frühere MobileNet-Checkpoints und zwei neue Fine-Tuning-Läufe verglichen. Für MediaPipe wurden neun vorab festgelegte Kombinationen aus jeweils drei geometrischen Regelvarianten geprüft. Auswahlkriterium ist der Macro-F1 über die sechs Zahlen und „keine Zahl“, danach Accuracy, bei Gleichstand die Reihenfolge der Kandidaten. Der [Auswahlbericht](../results/comparison_selection.json) fixiert Modelle, Schwellenwerte und Prüfsummen vor dem Test. Die neuen Testdaten sind bei keinem Trainings- oder Auswahlschritt verwendet worden.
 
-**Bildtest.** 490 zusätzliche HaGRID-Bildausschnitte von 490 bisher unbenutzten Personen, je 70 für 0–5 und 70 ohne Hand. Die Personen, Bildkennungen und Dateiprüfsummen werden gegen Trainings-, Validierungs-, bisherige Test- und Dokumentationsdaten geprüft. Die annotierte Handbox ist die Grundlage für einen möglichst 1,5-fach so großen quadratischen Originalausschnitt (bezogen auf die längste Boxseite). Zweite annotierte Hände dürfen das Quadrat nicht schneiden. Hintergrundquadrate werden anhand der Annotationen gewählt. Der Auswahlalgorithmus gibt jeder Person höchstens ein Beispiel und erfüllt die Klassenquoten gemeinsam. Alle verwendeten Quadrate liegen vollständig in den RGB-Bildern. Die [eingefrorenen Indizes](../metadata/comparison_squares.json) sind aus dem gepinnten HaGRID-Archiv reproduzierbar.
+**Bildtest.** 490 zusätzliche HaGRID-Bildausschnitte von 490 bisher unbenutzten Personen, je 70 für 0–5 und 70 ohne Hand. Die Personen, Bildkennungen und Dateiprüfsummen werden gegen Trainings-, Validierungs-, bisherige Test- und Dokumentationsdaten geprüft. Die annotierte Handbox ist die Grundlage für einen möglichst 1,5-fach so großen quadratischen Originalausschnitt (bezogen auf die längste Boxseite). Die Handbox muss mindestens 24 Pixel auf der kürzeren Seite und 48 auf der längeren Seite umfassen. Zweite annotierte Hände dürfen das Quadrat nicht schneiden. Hintergrundquadrate werden anhand der Annotationen gewählt. Der Auswahlalgorithmus gibt jeder Person höchstens ein Beispiel und erfüllt die Klassenquoten gemeinsam. Alle verwendeten Quadrate liegen vollständig in den RGB-Bildern. Die [eingefrorenen Indizes](../metadata/comparison_squares.json) sind aus dem gepinnten HaGRID-Archiv reproduzierbar.
 
 **Videotest.** 41 externe Videos mit visuell geprüften Zielposen (31 WLASL, 10 ASL Citizen). Die Stichprobe enthält die sechs Zahlen und 27 datensatzinterne Personenkennungen. Drei WLASL-Videos zeigen die 4 mit eng zusammenliegenden Fingern als zusätzlicher Formtest. Für jedes externe Video wurde ein festes Quadrat mit vollständig sichtbarer Fingerstellung und Handfläche sowie ein zusammenhängender Poseabschnitt vor Modellinferenz visuell ausgewählt. Die Quellvideos zeigen isolierte Gebärden, der Auswertungsabschnitt kann deshalb kurz sein. Eine Auswahl nach Modellvorhersagen findet nicht statt. Der [öffentliche Videoindex](../metadata/comparison_videos.csv) enthält die WLASL-Quellen und exakten Bildgrenzen. Die ASL-Citizen-Quellen bleiben gemäß ihrer Lizenz lokal.
 
@@ -33,7 +33,7 @@ Das Team vergleicht **MediaPipe Hand Landmarker mit eigenen Zählregeln** und **
 | Fehlerkennung in leeren Quadraten | Anteil der leeren Abschnitte bzw. Bilder, bei denen am Hauptmesspunkt eine Zahl erscheint. |
 | Verarbeitungslatenz | Median und 95. Perzentil der Wall-Clock-Latenz der CPU-Ausführung je Vorhersage (inklusive modellspezifischer Vor- und Nachverarbeitung) in Millisekunden. Das Dekodieren, Bildschirmausgabe und die Initialisierung des Modells werden außerhalb des Zeitintervalls ausgeführt. |
 
-Die gepaarte Differenz der Accuracy wird in Prozentpunkten und anhand von „nur MediaPipe richtig“, „nur MobileNet richtig“, „beide richtig“ und „beide falsch“ berichtet. Für den neuen Bildtest mit jeweils einer Person pro Bild sind Wilson-Intervalle sowie ein nach Klasse stratifizierter gepaarter Bootstrap für die Differenz und ein exakter McNemar-Test vorgesehen. Für die ausgewählten Videos mit wiederkehrenden Personen werden deskriptive Werte pro Stichprobe und Quelle berichtet. Eine repräsentative Aussage über Webcam-Nutzer oder statistische Unabhängigkeit aller Videoframes wäre aus diesen Aufnahmen nicht begründbar.
+Die gepaarte Differenz der Accuracy wird in Prozentpunkten und anhand von „nur MediaPipe richtig“, „nur MobileNet richtig“, „beide richtig“ und „beide falsch“ berichtet. Für den neuen Bildtest mit jeweils einer Person pro Bild wurden Wilson-Intervalle, ein nach Klasse stratifizierter gepaarter Bootstrap für die Differenz und ein exakter McNemar-Test berechnet. Für die ausgewählten Videos mit wiederkehrenden Personen werden deskriptive Werte pro Stichprobe und Quelle berichtet. Eine repräsentative Aussage über Webcam-Nutzer oder statistische Unabhängigkeit aller Videoframes wäre aus diesen Aufnahmen nicht begründbar.
 
 ## Bisherige Aufgaben
 
@@ -141,7 +141,7 @@ Die Baseline erreicht 81,33 % Test-Accuracy und 0,8130 Macro-F1; die Augmentatio
 
 Der ursprüngliche Budgetrahmen umfasst insgesamt 5 Stunden aktive Planung/Umsetzung/Auswertung und 3 Stunden für das Paper. Bereits geleistete Arbeit ist darin enthalten; eine vollständige aktive Zeiterfassung wurde nicht geführt.
 Die beiden Haupttrainingsläufe dauerten zusammen etwa 115 Sekunden auf MPS; einschließlich separatem Kurzlauf etwa 118 Sekunden. Diese Laufzeiten ersetzen keine Erfassung der aktiven Projektarbeit. Die Obergrenze zusätzlicher Trainingszeit bleibt 16 Stunden.
-Die Versuche mit eingefrorenem MobileNet sind im [Ergebnisbericht](ergebnisse.md) dokumentiert. Für den abschließenden Vergleich wurden zusätzlich zwei Fine-Tuning-Läufe durchgeführt. Der gemeinsame Video- und Bildtest verwendet den vorher festgelegten besten Validierungsstand.
+Die Versuche mit eingefrorenem MobileNet sind im [Ergebnisbericht](ergebnisse.md) dokumentiert. Für den abschließenden Vergleich wurden zusätzlich zwei Fine-Tuning-Läufe mit insgesamt 475,7 Sekunden Trainingszeit durchgeführt. Der gemeinsame Video- und Bildtest verwendet den vorher festgelegten besten Validierungsstand.
 
 ## Finger zählen mit MediaPipe
 
@@ -162,11 +162,11 @@ Die Verteilung ist ein Schreibbudget, keine zusätzliche Formatvorgabe des Dozen
 
 ## Noch offene Abgabearbeit
 
-1. Festgelegten Bild- und Videovergleich ausführen und Ergebnisse für das Paper bereitstellen.
-2. Messergebnisse und Reproduktionsanleitung prüfen.
-3. Vierseitiges IEEE-Paper mit Methoden, Ergebnissen und Grenzen erstellen.
-4. Teamdaten, Matrikelnummern und verbindliches Moodle-Datum ergänzen.
-5. Vorgeschriebene KI-Erklärung anhand des laufend gepflegten Protokolls ausfüllen.
+Die technische Umsetzung und die Messungen sind abgeschlossen. [Paper-Übergabe](paper-handoff.md) und [Ergebnisse](ergebnisse.md#abschließender-gemeinsamer-vergleich-22122026) enthalten die Voraussetzungen für das Schreiben.
+
+1. Vierseitiges IEEE-Paper mit Methoden, Ergebnissen und Grenzen verfassen und fachlich prüfen.
+2. Teamdaten, Matrikelnummern und verbindliches Moodle-Abgabedatum ergänzen.
+3. Vorgeschriebene KI-Erklärung anhand des laufend gepflegten Protokolls ausfüllen und die Abgabe vornehmen.
 
 ## Pflege des Repositorys
 

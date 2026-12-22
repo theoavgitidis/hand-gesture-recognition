@@ -134,7 +134,7 @@ Vollständiger Lauf auf dem Projekt-Mac, mit den lokal vorhandenen und lizenzier
   --output runs/reproduced-comparison
 ```
 
-Mit einer neu trainierten Auswahl `--selection runs/reproduced-selection.json` angeben. Andere Geräte können geringfügig andere Gewichte, Ausgaben und Zeitmessungen ergeben. Die öffentlichen WLASL- und HaGRID-Daten lassen sich unabhängig beziehen. Die privaten Webcam- und ASL-Citizen-Aufnahmen benötigen die lokal verfügbaren Originale und jeweiligen Nutzungsrechte. Die CSVs der Auswertung speichern Versuchskennungen, Soll- und Ist-Zahlen, Laufzeiten und Status. Die Bildtest- und Videostichproben werden im Bericht einzeln ausgewiesen.
+Mit einer neu trainierten Auswahl `--selection runs/reproduced-selection.json` angeben. Andere Geräte können geringfügig andere Gewichte, Ausgaben und Zeitmessungen ergeben. Die öffentlichen WLASL- und HaGRID-Daten lassen sich unabhängig beziehen. Die privaten Webcam- und ASL-Citizen-Aufnahmen benötigen die lokal verfügbaren Originale und jeweiligen Nutzungsrechte. Die CSVs der Auswertung speichern Versuchskennungen, Soll- und Ist-Zahlen, Laufzeiten und Status. Die Bildtest- und Videostichproben werden im Bericht einzeln ausgewiesen. Die veröffentlichten Ergebnisse liegen in `results/final_comparison/`. Mit `python -m gesture.benchmark_figures --results results/final_comparison` werden Tabellen und PDF-/PNG-Abbildungen aus den gespeicherten Metriken neu erzeugt.
 
 ## Dateien und Bedienung
 
@@ -163,9 +163,9 @@ Die beiden ursprünglichen Hauptläufe benötigen insgesamt etwa 115 Sekunden Tr
 
 ## Prüfungen und Grenzen
 
-31 automatisierte Tests bestanden. Die Aufnahme wurde mit synthetischen Kamerabildern und echtem MP4-Encoder und -Decoder geprüft. Eine eigene Webcam-Aufnahme mit neun Darstellungen der 4 liegt vor. Die Vergleichstests prüfen die Bildzeitpunkte, ROI, Auswertungslogik, Datentrennung und gezielt freigegebenen Modellblöcke. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, die bisherigen HaGRID-Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
+31 automatisierte Tests bestanden. Die Aufnahme wurde mit synthetischen Kamerabildern und echtem MP4-Encoder und -Decoder geprüft. Eine eigene Webcam-Aufnahme mit neun Darstellungen der 4 liegt vor. Die Vergleichstests prüfen die Bildzeitpunkte, ROI, Auswertungslogik, Datentrennung und gezielt freigegebenen Modellblöcke. Der gemeinsame Videoimport wurde an der eigenen Aufnahme im Headless-Modus mit CSV-Export sowie an einem externen Clip im OpenCV-Fenster auf MPS geprüft. Zusätzlich wurden 24 Trainingsausschnitte visuell geprüft, die bisherigen HaGRID-Vergleichsläufe ausgeführt und das Kamerafenster vom Nutzer mit der ursprünglichen Baseline, `mlp-30`, `camera-context-30` und `camera-position-30` getestet.
 
-Die Bildauswertung ist personengetrennt; der Live-Test bleibt eine qualitative Nutzereinschätzung. Insbesondere die Unterscheidung von three und peace ist in der eigenen Kamera unzuverlässiger. Die Zielgröße ist ein begrenzter Prototyp, kein Nachweis zuverlässiger Erkennung aller unbekannten Handhaltungen.
+Die früheren Live-Eindrücke waren qualitative Nutzereinschätzungen. Der abschließende Test nutzt 490 zuvor unbenutzte Personen, 41 externe Referenzvideos, drei zusätzliche Varianten und die eigene Kameraaufnahme. Die gemessenen Fehler und ihre Grenzen stehen im [Ergebnisbericht](ergebnisse.md#abschließender-gemeinsamer-vergleich-22122026).
 
 Für die Abgabe stehen Skripte, Konfiguration, Datenbeispiele und Ergebnisse bereit. Das vierseitige Paper, Teamdaten und das verbindliche Moodle-Datum bleiben offen. Vom ursprünglichen Gesamtbudget von acht aktiven Stunden sind drei Stunden für das Paper vorgesehen; bereits verbrauchte Planung/Implementierung ist darin enthalten.
 

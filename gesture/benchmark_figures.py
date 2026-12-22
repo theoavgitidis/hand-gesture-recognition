@@ -1,5 +1,8 @@
 """Compact, vector-ready figures and tables for the common model comparison."""
+import argparse
 import csv
+import json
+from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
@@ -7,6 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from .benchmark_metrics import METHODS
+from .common import project_path, sha256_file
 
 
 TITLES = {"mediapipe": "MediaPipe", "mobilenet": "MobileNet"}
@@ -54,7 +58,8 @@ def recall_figure(path, groups):
         for offset, method in zip((-0.18, 0.18), METHODS, strict=True):
             recall = report[method]["class_recall"]
             values = [100 * recall[str(label)]["correct"] / recall[str(label)]["samples"] for label in labels]
-            ax.bar(x + offset, values, width=0.34, color=COLORS[method], label=TITLES[method], edgecolor="white", linewidth=0.3)
+            ax.bar(x + offset, values, width=0.34, color=COLORS[method], label=TITLES[method],
+                   edgecolor="white", linewidth=0.3, hatch="//" if method == "mobilenet" else None)
         ax.set(title=f"{'HaGRID images' if group == 'hagrid_holdout' else 'External videos'} (n={report['positive_cases']})",
                ylim=(0, 105), xticks=x, xticklabels=[f"{label}\n({report['class_counts'][str(label)]})" for label in labels],
                xlabel="Gesture (number of trials)", yticks=[0, 25, 50, 75, 100])
@@ -62,7 +67,8 @@ def recall_figure(path, groups):
         ax.set_axisbelow(True)
         ax.tick_params(labelsize=8)
     axes[0, 0].set_ylabel("Recall (%)")
-    axes[0, -1].legend(loc="lower right", fontsize=7, frameon=True)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside upper center", fontsize=8, ncols=2, frameon=False)
     save(fig, path)
 
 
@@ -97,3 +103,64 @@ def export_figures(output, groups):
                 writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
                 writer.writeheader()
                 writer.writerows(rows)
+
+
+def export_selection_figure(output, selection):
+    """Show the development on the common validation set, before any held-out evaluation."""
+    mobile = selection["mobilenet"]
+    short_names = {"baseline": "Baseline", "augmentation": "Augm.", "linear-30": "Linear 30",
+                   "mlp-30": "MLP 30", "camera-context-30": "Context", "camera-position-30": "Position",
+                   "camera-position-expanded-30": "More data", "camera-position-expanded-without-extra-three-30": "More data (−3)",
+                   "comparison-finetune-last6": "Fine-tune 6", "comparison-finetune-all": "Fine-tune 13"}
+    candidates = mobile["candidates"]
+    titles = [short_names.get(item["run_name"], item["run_name"]) for item in candidates] + ["MediaPipe"]
+    values = [100 * item["macro_f1"] for item in candidates] + [100 * selection["mediapipe"]["selected"]["macro_f1"]]
+    selected = mobile["selected"]["run_name"]
+    colors = [COLORS["mobilenet"] if item["run_name"] == selected else "#a5b2bd" for item in candidates] + [COLORS["mediapipe"]]
+    fig, ax = plt.subplots(figsize=(7.1, 2.85), layout="constrained")
+    bars = ax.bar(range(len(titles)), values, color=colors, width=0.73)
+    ax.bar_label(bars, fmt="%.1f", padding=2, fontsize=8)
+    ax.set(title=f"Common validation set (n={selection['validation_samples']})", ylabel="Macro-F1 (%)",
+           ylim=(0, 108), xticks=range(len(titles)), xticklabels=titles, yticks=[0, 25, 50, 75, 100])
+    plt.setp(ax.get_xticklabels(), rotation=35, ha="right", rotation_mode="anchor", fontsize=8)
+    ax.grid(axis="y", alpha=0.25)
+    ax.set_axisbelow(True)
+    save(fig, output / "figures" / "validation_development")
+
+    histories = []
+    for candidate in candidates:
+        path = project_path("results") / candidate["run_name"] / "history.csv"
+        if candidate["run_name"].startswith("comparison-finetune-") and path.exists():
+            with path.open(newline="") as handle:
+                histories.append((candidate, list(csv.DictReader(handle))))
+    if histories:
+        fig, ax = plt.subplots(figsize=(4.1, 2.55), layout="constrained")
+        for candidate, history in histories:
+            epochs = [int(row["epoch"]) for row in history]
+            scores = [100 * float(row["val_macro_f1"]) for row in history]
+            ax.plot(epochs, scores, marker="o", markersize=3,
+                    linestyle="-" if candidate["run_name"] == selected else "--",
+                    label=short_names.get(candidate["run_name"], candidate["run_name"]))
+            ax.scatter(candidate["best_epoch"], candidate["macro_f1"] * 100, marker="*", s=75, zorder=3)
+        ax.set(xlabel="Epoch", ylabel="Validation Macro-F1 (%)", xticks=range(2, 13, 2), ylim=(75, 100))
+        ax.grid(alpha=0.25)
+        ax.legend(fontsize=8, loc="lower right", frameon=False)
+        save(fig, output / "figures" / "fine_tuning_curves")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("--selection", type=Path, default=Path("results/comparison_selection.json"))
+    args = parser.parse_args()
+    output = project_path(args.results)
+    report = json.loads((output / "metrics.json").read_text())
+    if report["selection_sha256"] != sha256_file(project_path(args.selection)):
+        raise ValueError("The selection must match the measured results")
+    selection = json.loads(project_path(args.selection).read_text())
+    export_figures(output, report["groups"])
+    export_selection_figure(output, selection)
+
+
+if __name__ == "__main__":
+    main()

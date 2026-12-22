@@ -35,7 +35,6 @@ class Segment:
     start: int
     end: int
     region: tuple[int, int, int]
-    checksum: str
 
 
 def read_segments(paths, download_missing=False):
@@ -59,10 +58,10 @@ def read_segments(paths, download_missing=False):
             if not 0 <= start <= end or any(start <= last and end >= first for first, last in intervals[video]):
                 raise ValueError(f"Invalid or overlapping interval: {sample_id}")
             region = int(row["roi_x"]), int(row["roi_y"]), int(row["roi_side"])
-            if row["group"] not in ("external_standard", "external_variant", "webcam") or not row["person"]:
-                raise ValueError(f"Invalid group or person: {sample_id}")
+            if row["group"] not in ("external_standard", "external_variant", "webcam") or not row["person"] or not row["source"]:
+                raise ValueError(f"Invalid group, source or person: {sample_id}")
             segments.append(Segment(sample_id, row["source"], row["group"], row["person"], video,
-                                    gesture_number(row["expected"]), start, end, region, checksum))
+                                    gesture_number(row["expected"]), start, end, region))
             sample_ids.add(sample_id)
             intervals[video].append((start, end))
     return segments
@@ -217,8 +216,9 @@ def main():
     export_rows(output / "decisions.csv", cases)
     export_rows(output / "frame_predictions.csv", frames)
     write_json(output / "metrics.json", report)
-    from .benchmark_figures import export_figures
+    from .benchmark_figures import export_figures, export_selection_figure
     export_figures(output, groups)
+    export_selection_figure(output, selection)
     print(json.dumps({group: {"cases": metrics["cases"], **{method: metrics[method]["positive_accuracy"] for method in METHODS}}
                       for group, metrics in groups.items()}, indent=2), flush=True)
 

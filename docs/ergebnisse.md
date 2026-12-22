@@ -1,5 +1,92 @@
 # Ergebnisse der Gestenerkennung
 
+## Abschließender gemeinsamer Vergleich (22.12.2026)
+
+Der [Versuchsaufbau](planung.md#versuchsaufbau-des-quantitativen-vergleichs) und die [Modellauswahl](../results/comparison_selection.json) wurden vor der Testmessung in Commit `ab7b019` festgelegt. Beide Systeme erhalten exakt dieselben RGB-Quadrate und geben eine Zahl für jede der sechs Zielposen bzw. keine Zahl für leere Quadrate aus. Die folgenden Werte stammen aus dem neuen, personenbezogen getrennten HaGRID-Test und aus echten Videos.
+
+### Modellwahl und Fine-Tuning
+
+Die einheitliche Validierung enthält 478 Quadrate. Frühere Metriken auf eng ausgeschnittenen Bildern und auf mehrfachen Kontextansichten sind hier durch eine neue Messung auf gemeinsamen Quadraten vergleichbar gemacht worden.
+
+| MobileNet-Variante | Accuracy | Macro-F1 |
+| --- | ---: | ---: |
+| Baseline | 47,70 % | 0,4577 |
+| Augmentation | 43,51 % | 0,4044 |
+| Linear 30 | 50,42 % | 0,4833 |
+| MLP 30 | 53,35 % | 0,5183 |
+| Kamera-Kontext | 72,80 % | 0,7307 |
+| Kamera-Position | 72,80 % | 0,7324 |
+| Kamera-Position, mehr Daten | 75,73 % | 0,7593 |
+| Kamera-Position, mehr Daten ohne neue Dreier | 73,64 % | 0,7375 |
+| **Fine-Tuning der letzten sechs Blöcke** | **96,03 %** | **0,9597** |
+| Fine-Tuning des gesamten Backbones | 95,61 % | 0,9569 |
+
+Die Fine-Tuning-Läufe verwenden denselben Ausgangscheckpoint `camera-position-30`, dieselben Trainingsdaten, Seed und Aktualisierungszahl. In beiden Läufen wird der Kopf mit 0,0003 und der Backbone mit 0,0001 trainiert. Der gewählte Teil-Fine-Tuning-Lauf hat 863.015 trainierbare Parameter von insgesamt 1.001.767 und sein bestes Validierungsergebnis in Epoche 12. Der gesamte Backbone erreicht sein bestes Ergebnis in Epoche 10. Das Fine-Tuning dauerte 228,5 bzw. 247,1 Sekunden auf MPS. Die zusätzlichen Trainingsläufe dauerten zusammen knapp acht Minuten. [Fine-Tuning 6](../results/comparison-finetune-last6/training.json), [Fine-Tuning 13](../results/comparison-finetune-all/training.json), [Validierungsentwicklung (PDF)](../results/final_comparison/figures/validation_development.pdf), [Lernkurven (PDF)](../results/final_comparison/figures/fine_tuning_curves.pdf).
+
+Bei unverändertem MediaPipe-Landmark-Modell erreicht die bisherige Zählregel 81,59 % Accuracy und 0,8098 Macro-F1. Für den Vergleich wurden die etwas lockereren Regeln der langen Finger gewählt (PIP-Winkel ≥135°, DIP-Winkel ≥120°, Fingerspitzen-/PIP-Abstand zum Handgelenk ≥1,05). Die bisherige Daumenregel (≥138° Gelenkwinkel und geometrische Positionsgrenzen) blieb in der gewählten Variante erhalten. Diese ergibt 82,43 % Accuracy und 0,8172 Macro-F1. Die neun untersuchten Varianten stehen im [Auswahlbericht](../results/comparison_selection.json).
+
+### Genauigkeit auf den Testdaten
+
+| Teststichprobe | Positive Versuche | MediaPipe | MobileNet |
+| --- | ---: | ---: | ---: |
+| HaGRID, 490 neue Personen inkl. 70 Hintergründe | 420 | 330/420 (78,57 %) | **397/420 (94,52 %)** |
+| Externe Videos, sechs Referenzposen | 41 | **36/41 (87,80 %)** | 32/41 (78,05 %) |
+| WLASL, Variante 4 mit eng zusammenliegenden Fingern | 3 | 3/3 | 1/3 |
+| Eigene Webcam, 4 | 9 | 9/9 | 9/9 |
+
+Auf den 420 positiven HaGRID-Bildern beträgt der Vorsprung von MobileNet 15,95 Prozentpunkte. Das gepaarte, nach Klasse stratifizierte 95-%-Bootstrap-Intervall für **MobileNet minus MediaPipe** liegt bei +11,90 bis +20,00 Prozentpunkten (10.000 Ziehungen, Seed 42). Die 95-%-Wilson-Intervalle der Einzel-Accuracies sind 74,40–82,23 % (MediaPipe) und 91,92–96,32 % (MobileNet). 319 Bilder waren bei beiden korrekt, 78 nur bei MobileNet, 11 nur bei MediaPipe und 12 bei beiden falsch. Der exakte zweiseitige McNemar-Test ergibt p = 1,37 × 10⁻¹³. Einschließlich der 70 leeren Quadrate beträgt der Macro-F1 über sieben Zustände 0,8214 bzw. 0,9530.
+
+In den 41 externen Videos ergibt sich ein deskriptiver Vorsprung von MediaPipe um 9,76 Prozentpunkte. Beide Systeme erkennen 27 dieser Posen korrekt, neun nur MediaPipe und fünf nur MobileNet. Der Macro-Recall über sechs Posen beträgt 87,70 % bzw. 79,29 %. Die 31 WLASL-Videos ergeben 26/31 gegenüber 24/31 und die zehn ASL-Citizen-Videos zur 4 ergeben 10/10 gegenüber 8/10. Die Stichprobe enthält wiederkehrende WLASL-Personen und variiert nach Geste und Quelle. Die Werte beziehen sich auf diese Videos und bekommen keine Signifikanzangabe.
+
+### Genauigkeit nach Pose
+
+| Zahl | HaGRID MediaPipe | HaGRID MobileNet | Externe Videos MediaPipe | Externe Videos MobileNet |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 52/70 | 70/70 | 5/5 | 5/5 |
+| 1 | 50/70 | 67/70 | 5/5 | 3/5 |
+| 2 | 54/70 | 65/70 | 5/6 | 6/6 |
+| 3 | 44/70 | 61/70 | 3/7 | 6/7 |
+| 4 | 63/70 | 66/70 | 10/10 | 8/10 |
+| 5 | 67/70 | 68/70 | 8/8 | 4/8 |
+
+![Recall beider Verfahren pro Geste](../results/final_comparison/figures/recall_by_pose.png)
+
+[Recall-Abbildung als Vektor-PDF](../results/final_comparison/figures/recall_by_pose.pdf). [HaGRID-Verwechslungsmatrizen](../results/final_comparison/figures/confusion_hagrid_holdout.pdf), [Video-Verwechslungsmatrizen](../results/final_comparison/figures/confusion_external_standard.pdf).
+
+### Leere Bilder, Stabilität und Latenz
+
+| Messgröße | MediaPipe | MobileNet |
+| --- | ---: | ---: |
+| HaGRID, falsche Zahl bei leerem Quadrat | 1/70 (1,43 %) | 0/70 (0 %) |
+| Eigene Webcam, falsche Zahl im leeren Abschnitt | 0/6 | 0/6 |
+| Externe Referenzvideos, mittlere Frame-Accuracy pro Clip | 88,69 % | 79,08 % |
+| Externe Referenzvideos, mittlere Wechsel/s (29 Abschnitte) | 0,48 | 1,56 |
+| Eigene Webcam, mittlere Frame-Accuracy pro Viererabschnitt | 97,47 % | 100 % |
+| Eigene Webcam, mittlere Wechsel/s (8 Abschnitte) | 0,62 | 0,00 |
+| HaGRID, Latenz Median / P95 | 19,93 / 20,23 ms | 30,76 / 31,74 ms |
+| Externe Referenzvideos, Latenz Median / P95 | 20,11 / 28,74 ms | 31,94 / 34,83 ms |
+| Eigene Webcam, Latenz Median / P95 | 20,39 / 20,87 ms | 39,62 / 40,33 ms |
+
+Die Stabilitätsmessung berücksichtigt nur Abschnitte mit mindestens fünf Frames und mindestens 0,25 Sekunden Dauer. Der Median der Wechselrate ist bei beiden Verfahren auf den 29 externen Referenzintervallen null. Einzelne instabile Abschnitte beeinflussen den Mittelwert. Die mittlere Frame-Accuracy gewichtet jeden positiven Clip gleich. Alle Zeitmessungen sind Wall-Clock-Zeiten der Modellverarbeitung auf derselben CPU des Apple M3, inklusive modellspezifischer Vorverarbeitung und Zähl- bzw. Ausgaberegeln. Die vier Torch-Threads und der MediaPipe-CPU-Delegate (XNNPACK) wurden für die Messung verwendet. Video-Decoding, ROI-Extraktion, Modellinitialisierung und Bildschirmrendering liegen außerhalb der Zeitmessung.
+
+Im eigenen Video werden alle neun Viererabschnitte am Mittelpunkt korrekt bewertet. Über 425 ausgewertete positive Frames gab MediaPipe in vier Fällen `multiple_hands` aus und zählte zweimal 3. MobileNet klassifizierte alle 425 Frames als 4. In den 304 leeren Webcam-Frames lieferten beide Systeme durchgehend keine Zahl. Die eigene Aufnahme stammt von einer Person.
+
+### Fehleranalyse und Interpretation
+
+- Auf HaGRID lieferte MediaPipe bei 62 positiven Bildern keine Zahl (61-mal keine Hand, einmal mehrere Hände). Das sind 62 von 90 Fehlern. Der Median der Quadratseitenlänge beträgt bei `no_hand` 96 Pixel, bei einer erkannten Hand 105 Pixel. Eine Sichtprobe von acht Detektionsfehlern zeigt unter anderem kleine, unscharfe, kontrastarme und stark hinterleuchtete Hände. Die Bildqualität und der zugeschnittene Kontext sind plausible Einflussfaktoren. Die eine falsch positiv erkannte 4 im HaGRID-Hintergrund zeigt bei der Sichtprüfung einen Arm und Kleidung ohne sichtbare Hand.
+- Alle 14 HaGRID-Verwechslungen von 3 zu 4 bei MediaPipe entstanden durch zusätzlich als ausgestreckt klassifizierte kleine Finger. Dasselbe Muster trat in vier externen Videos der 3 auf. Die Sichtprüfung von acht HaGRID-Fällen bestätigt die beabsichtigte Fingerstellung. Dies weist auf eine konkrete Schwäche der geometrischen Regel bzw. der geschätzten Gelenkpunkte hin.
+- MobileNet verwechselt im HaGRID-Test vor allem benachbarte Zahlen. In den externen Videos tritt eine auffällige Schwäche bei der offenen Hand auf (4/8, vier Fehlentscheidungen zu 2, 3 oder 4). Drei enge ASL-B-Vierervarianten gelangen am Mittelpunkt nur einmal. Die unterschiedlich erfassten Hände und Bildkontexte stellen eine neue Eingabeverteilung gegenüber HaGRID dar.
+- Das Fine-Tuning verbessert die Validierung auf den kameraähnlichen Quadraten deutlich. Die neue HaGRID-Stichprobe bestätigt die höhere Leistung dort. MediaPipe zeigt beim Wechsel zu den ausgewählten externen Handszenen eine bessere Trefferquote und niedrigere Latenz. Die beiden Ansätze haben deshalb je nach Eingabebereich unterschiedliche Stärken.
+- Die externe Videostichprobe ist klein und visuell ausgewählt, die Klasse 4 stammt im Referenztest vollständig aus ASL Citizen. Quellen und Gesten sind daher teilweise gekoppelt. Die manuell definierten Quadrate geben beiden Systemen die Handposition vor und die kurzen Poseintervalle prüfen die statische Form bei bekanntem Zeitabschnitt. Die eigene Serie zeigt nur die 4 einer Person. Die Trainingsquellen des vortrainierten MediaPipe-Modells sind nicht vollständig auf Überschneidungen überprüfbar. Die Testdaten wurden nach Abschluss der Modellauswahl erstmals ausgewertet und die nachträgliche Fehleranalyse bezog sich auf die festgelegten Modelle.
+
+### Ergebnisdateien
+
+- [Metriken und vollständige Provenienz](../results/final_comparison/metrics.json), [kompakte Tabelle](../results/final_comparison/summary.csv), [Treffer je Klasse](../results/final_comparison/per_class.csv)
+- [549 gepaarte Entscheidungen](../results/final_comparison/decisions.csv) und [1.798 ausgewertete Bilder inklusive Videoframes](../results/final_comparison/frame_predictions.csv)
+- [Paper-Übergabe](paper-handoff.md), [Ausführung und Reproduktion](implementierung.md#abschließender-vergleich)
+
+Die Metrik- und Vorhersagedateien enthalten für die privaten Videos ausschließlich Auswertungsergebnisse unter anonymen Versuchskennungen. Rohvideos und private Quellenzuordnungen bleiben lokal. Alle 549 Entscheidungen, Bildzahlen, Mittelpunkt-Frame-IDs und aggregierten korrekten/fehlerhaften Vorhersagen wurden zusätzlich aus den exportierten CSVs unabhängig nachgerechnet.
+
 ## Fingerzählen mit MediaPipe
 
 In einer lokalen Sichtprobe erkannte der Zählmodus unter anderem Daumen-hoch als 1, Zeige- und kleinen Finger als 2 und zwei unterschiedliche Dreierkombinationen. Zwei erkannte OK-Posen ergaben nach Ergänzung der Pinzettengriffregel 3. Bei je einem seitlichen `call`-Beispiel und einem `ok`-Beispiel verfehlte der Detektor die Hand. Die Sichtprobe diente auch zur Entwicklung der Regeln und ist keine unabhängige Auswertung.
@@ -143,7 +230,7 @@ Nach dem Live-Feedback wurde der erweiterte Lauf mit denselben Einstellungen wie
 | 3 korrekt, weite Quadrate | 6 / 17 | 5 / 17 | 9 / 17 |
 | 4 als 5, diagonal verschobene Ausschnitte | 34 / 156 | 31 / 156 | 24 / 156 |
 
-Auf den normalen Ausschnitten wurde 3 in 12 statt 19 Fällen als 2 erkannt. Im ursprünglichen Positionslauf waren es 8. Das Ergebnis ist explorativ und beruht auf einem Seed und denselben Validierungsbildern. Im anschließenden Live-Versuch mit dem Checkpoint aus Epoche 6 wurde 3 laut Nutzer wesentlich häufiger erkannt, während der Gesamteindruck etwas schlechter ausfiel. Die Vergleichsversion wurde für diesen Eindruck nicht ausdrücklich benannt. Für die endgültige Modellauswahl fehlen gelabelte Versuche. Der ursprüngliche Positionslauf bleibt der erprobte Stand für die Demo.
+Auf den normalen Ausschnitten wurde 3 in 12 statt 19 Fällen als 2 erkannt. Im ursprünglichen Positionslauf waren es 8. Das Ergebnis ist explorativ und beruht auf einem Seed und denselben Validierungsbildern. Im anschließenden Live-Versuch mit dem Checkpoint aus Epoche 6 wurde 3 laut Nutzer wesentlich häufiger erkannt, während der Gesamteindruck etwas schlechter ausfiel. Die Vergleichsversion wurde für diesen Eindruck nicht ausdrücklich benannt. Zu diesem Zeitpunkt fehlten gelabelte Versuche zur endgültigen Auswahl. Der ursprüngliche Positionslauf war der erprobte Stand für die Demo.
 
 ```sh
 python -m gesture.train --variant camera-position --run-name camera-position-expanded-without-extra-three-30 --epochs 30 --hidden-size 128 --selection-metric accuracy --cache-features --extra-train-manifest metadata/training_expansion.csv --exclude-extra-class three
@@ -160,4 +247,4 @@ python -m gesture.train --variant camera-position --run-name camera-position-exp
 - [Qualitativer Live-Test](../results/live_test.json)
 - [Ausführung und Tests](../README.md)
 
-Das vorhandene Testset wurde jetzt betrachtet. Weitere Modelländerungen müssen als neue explorative Versuche gekennzeichnet oder auf einem zusätzlichen unabhängigen Holdout geprüft werden. Die hier gespeicherten ursprünglichen Ergebnisse bleiben nachvollziehbar erhalten.
+Die ursprünglichen Testwerte gehören zu den Vorversuchen. Der abschließende Vergleich verwendet den zusätzlichen unabhängigen Holdout und die vorab festgelegten Modelle.

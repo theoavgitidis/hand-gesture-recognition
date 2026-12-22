@@ -1,0 +1,2047 @@
+{
+  "selection_sha256": "f53d5476193f1b7a5c75550aa3399145a33fe8386a953716e0a5f6de72e6a646",
+  "mobilenet": {
+    "run_name": "comparison-finetune-last6",
+    "best_epoch": 12,
+    "checkpoint": "runs/comparison-finetune-last6/best.pt",
+    "sha256": "f4069e8916852d8d4da06a495bd09861db62f809754be500fe3d09734dafcb08",
+    "accuracy": 0.9602510460251046,
+    "macro_f1": 0.959677343940781
+  },
+  "mediapipe": {
+    "name": "fingers_relaxed_thumb_original",
+    "thresholds": {
+      "pip_angle": 135,
+      "dip_angle": 120,
+      "long_reach": 1.05,
+      "thumb_angle": 138,
+      "thumb_distance": 0.62,
+      "thumb_side": 0.1,
+      "thumb_direction": 0.15
+    },
+    "accuracy": 0.8242677824267782,
+    "macro_f1": 0.8172122337258944
+  },
+  "mediapipe_model_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+  "environment": {
+    "python": "3.13.12",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "mediapipe": "1.2.3",
+    "opencv": "5.1.0",
+    "platform": "macOS-15.6.1-arm64-arm-64bit-Mach-O",
+    "mobilenet_device": "cpu",
+    "torch_threads": 4,
+    "mediapipe_device": "CPU"
+  },
+  "image_manifest_sha256": "1d062f0e30143b08433f6d2636c960d4ad899948a385960f84bde2f3164fc074",
+  "video_manifest_sha256": [
+    "ca616cba8d2161ced21cef5fcf0f45c74031791e6a8ae3f733a921b3e3f478cd",
+    "a4baf330944316125fb91cd6b3dde8be93fa168ae502fbe6adae196e18e29a43",
+    "6c3db0fd7ece48b76436daf4da5fc8302a76a46235405d7311dd69e8b79a10d6"
+  ],
+  "groups": {
+    "hagrid_holdout": {
+      "cases": 490,
+      "positive_cases": 420,
+      "empty_cases": 70,
+      "persons": 490,
+      "frames": 490,
+      "class_counts": {
+        "0": 70,
+        "1": 70,
+        "2": 70,
+        "3": 70,
+        "4": 70,
+        "5": 70,
+        "6": 70
+      },
+      "mediapipe": {
+        "positive_correct": 330,
+        "positive_accuracy": 0.7857142857142857,
+        "macro_recall": 0.7857142857142857,
+        "macro_f1_present_classes": 0.821412673852171,
+        "class_recall": {
+          "0": {
+            "correct": 52,
+            "samples": 70
+          },
+          "1": {
+            "correct": 50,
+            "samples": 70
+          },
+          "2": {
+            "correct": 54,
+            "samples": 70
+          },
+          "3": {
+            "correct": 44,
+            "samples": 70
+          },
+          "4": {
+            "correct": 63,
+            "samples": 70
+          },
+          "5": {
+            "correct": 67,
+            "samples": 70
+          }
+        },
+        "confusion_matrix": [
+          [
+            52,
+            1,
+            0,
+            0,
+            0,
+            0,
+            17
+          ],
+          [
+            4,
+            50,
+            4,
+            0,
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            1,
+            54,
+            3,
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            0,
+            44,
+            14,
+            1,
+            11
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            63,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            67,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            69
+          ]
+        ],
+        "empty_false_positives": 1,
+        "empty_false_positive_rate": 0.014285714285714285,
+        "empty_output_states": {
+          "no_hand": 69,
+          "hand": 1
+        },
+        "case_mean_frame_accuracy": 0.7857142857142857,
+        "empty_mean_frame_false_positive_rate": 0.014285714285714235,
+        "stability_cases": 0,
+        "mean_switches_per_s": null,
+        "median_switches_per_s": null,
+        "positive_no_number": 62,
+        "latency_ms": {
+          "median": 19.9293125,
+          "p95": 20.22928315,
+          "mean": 18.173274491836736
+        },
+        "positive_accuracy_ci95": [
+          0.7439751227002515,
+          0.822274343946502
+        ],
+        "empty_false_positive_rate_ci95": [
+          0.002526246457890312,
+          0.07658187131208327
+        ]
+      },
+      "mobilenet": {
+        "positive_correct": 397,
+        "positive_accuracy": 0.9452380952380952,
+        "macro_recall": 0.9452380952380953,
+        "macro_f1_present_classes": 0.9529898033341058,
+        "class_recall": {
+          "0": {
+            "correct": 70,
+            "samples": 70
+          },
+          "1": {
+            "correct": 67,
+            "samples": 70
+          },
+          "2": {
+            "correct": 65,
+            "samples": 70
+          },
+          "3": {
+            "correct": 61,
+            "samples": 70
+          },
+          "4": {
+            "correct": 66,
+            "samples": 70
+          },
+          "5": {
+            "correct": 68,
+            "samples": 70
+          }
+        },
+        "confusion_matrix": [
+          [
+            70,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            67,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            65,
+            3,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            4,
+            61,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            66,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            68,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            70
+          ]
+        ],
+        "empty_false_positives": 0,
+        "empty_false_positive_rate": 0.0,
+        "empty_output_states": {
+          "no_gesture": 70
+        },
+        "case_mean_frame_accuracy": 0.9452380952380952,
+        "empty_mean_frame_false_positive_rate": 0.0,
+        "stability_cases": 0,
+        "mean_switches_per_s": null,
+        "median_switches_per_s": null,
+        "positive_no_number": 2,
+        "latency_ms": {
+          "median": 30.762875,
+          "p95": 31.74296645,
+          "mean": 30.915004828571426
+        },
+        "positive_accuracy_ci95": [
+          0.9191701156313288,
+          0.9632353032265288
+        ],
+        "empty_false_positive_rate_ci95": [
+          0.0,
+          0.05202306241026692
+        ]
+      },
+      "paired_positive": {
+        "both_correct": 319,
+        "only_mediapipe": 11,
+        "only_mobilenet": 78,
+        "both_wrong": 12,
+        "accuracy_difference_mp_minus_mobilenet": -0.1595238095238095,
+        "mcnemar_exact_p": 1.367383267102241e-13,
+        "difference_ci95_bootstrap": [
+          -0.2,
+          -0.11904761904761904
+        ]
+      }
+    },
+    "external_standard": {
+      "cases": 41,
+      "positive_cases": 41,
+      "empty_cases": 0,
+      "persons": 27,
+      "frames": 533,
+      "class_counts": {
+        "0": 5,
+        "1": 5,
+        "2": 6,
+        "3": 7,
+        "4": 10,
+        "5": 8,
+        "6": 0
+      },
+      "mediapipe": {
+        "positive_correct": 36,
+        "positive_accuracy": 0.8780487804878049,
+        "macro_recall": 0.876984126984127,
+        "macro_f1_present_classes": 0.8813131313131314,
+        "class_recall": {
+          "0": {
+            "correct": 5,
+            "samples": 5
+          },
+          "1": {
+            "correct": 5,
+            "samples": 5
+          },
+          "2": {
+            "correct": 5,
+            "samples": 6
+          },
+          "3": {
+            "correct": 3,
+            "samples": 7
+          },
+          "4": {
+            "correct": 10,
+            "samples": 10
+          },
+          "5": {
+            "correct": 8,
+            "samples": 8
+          }
+        },
+        "confusion_matrix": [
+          [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "empty_false_positives": 0,
+        "empty_false_positive_rate": null,
+        "empty_output_states": {},
+        "case_mean_frame_accuracy": 0.8869390771829797,
+        "empty_mean_frame_false_positive_rate": null,
+        "stability_cases": 29,
+        "mean_switches_per_s": 0.4792123105894154,
+        "median_switches_per_s": 0.0,
+        "positive_no_number": 0,
+        "latency_ms": {
+          "median": 20.114167,
+          "p95": 28.7399422,
+          "mean": 20.77253260412758
+        }
+      },
+      "mobilenet": {
+        "positive_correct": 32,
+        "positive_accuracy": 0.7804878048780488,
+        "macro_recall": 0.7928571428571428,
+        "macro_f1_present_classes": 0.7792929292929293,
+        "class_recall": {
+          "0": {
+            "correct": 5,
+            "samples": 5
+          },
+          "1": {
+            "correct": 3,
+            "samples": 5
+          },
+          "2": {
+            "correct": 6,
+            "samples": 6
+          },
+          "3": {
+            "correct": 6,
+            "samples": 7
+          },
+          "4": {
+            "correct": 8,
+            "samples": 10
+          },
+          "5": {
+            "correct": 4,
+            "samples": 8
+          }
+        },
+        "confusion_matrix": [
+          [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            2,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "empty_false_positives": 0,
+        "empty_false_positive_rate": null,
+        "empty_output_states": {},
+        "case_mean_frame_accuracy": 0.7907762291908633,
+        "empty_mean_frame_false_positive_rate": null,
+        "stability_cases": 29,
+        "mean_switches_per_s": 1.5633208464181072,
+        "median_switches_per_s": 0.0,
+        "positive_no_number": 0,
+        "latency_ms": {
+          "median": 31.936083,
+          "p95": 34.82672499999999,
+          "mean": 32.14008609005629
+        }
+      },
+      "paired_positive": {
+        "both_correct": 27,
+        "only_mediapipe": 9,
+        "only_mobilenet": 5,
+        "both_wrong": 0,
+        "accuracy_difference_mp_minus_mobilenet": 0.0975609756097561
+      }
+    },
+    "external_variant": {
+      "cases": 3,
+      "positive_cases": 3,
+      "empty_cases": 0,
+      "persons": 3,
+      "frames": 46,
+      "class_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 0,
+        "6": 0
+      },
+      "mediapipe": {
+        "positive_correct": 3,
+        "positive_accuracy": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1_present_classes": 1.0,
+        "class_recall": {
+          "0": {
+            "correct": 0,
+            "samples": 0
+          },
+          "1": {
+            "correct": 0,
+            "samples": 0
+          },
+          "2": {
+            "correct": 0,
+            "samples": 0
+          },
+          "3": {
+            "correct": 0,
+            "samples": 0
+          },
+          "4": {
+            "correct": 3,
+            "samples": 3
+          },
+          "5": {
+            "correct": 0,
+            "samples": 0
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "empty_false_positives": 0,
+        "empty_false_positive_rate": null,
+        "empty_output_states": {},
+        "case_mean_frame_accuracy": 1.0,
+        "empty_mean_frame_false_positive_rate": null,
+        "stability_cases": 3,
+        "mean_switches_per_s": 0.0,
+        "median_switches_per_s": 0.0,
+        "positive_no_number": 0,
+        "latency_ms": {
+          "median": 20.0948125,
+          "p95": 21.500916750000002,
+          "mean": 20.24976082608696
+        }
+      },
+      "mobilenet": {
+        "positive_correct": 1,
+        "positive_accuracy": 0.3333333333333333,
+        "macro_recall": 0.3333333333333333,
+        "macro_f1_present_classes": 0.5,
+        "class_recall": {
+          "0": {
+            "correct": 0,
+            "samples": 0
+          },
+          "1": {
+            "correct": 0,
+            "samples": 0
+          },
+          "2": {
+            "correct": 0,
+            "samples": 0
+          },
+          "3": {
+            "correct": 0,
+            "samples": 0
+          },
+          "4": {
+            "correct": 1,
+            "samples": 3
+          },
+          "5": {
+            "correct": 0,
+            "samples": 0
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "empty_false_positives": 0,
+        "empty_false_positive_rate": null,
+        "empty_output_states": {},
+        "case_mean_frame_accuracy": 0.10416666666666667,
+        "empty_mean_frame_false_positive_rate": null,
+        "stability_cases": 3,
+        "mean_switches_per_s": 7.196803196803198,
+        "median_switches_per_s": 9.590409590409593,
+        "positive_no_number": 1,
+        "latency_ms": {
+          "median": 31.666896,
+          "p95": 32.8391875,
+          "mean": 31.820817978260873
+        }
+      },
+      "paired_positive": {
+        "both_correct": 1,
+        "only_mediapipe": 2,
+        "only_mobilenet": 0,
+        "both_wrong": 0,
+        "accuracy_difference_mp_minus_mobilenet": 0.6666666666666666
+      }
+    },
+    "webcam": {
+      "cases": 15,
+      "positive_cases": 9,
+      "empty_cases": 6,
+      "persons": 1,
+      "frames": 729,
+      "class_counts": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 9,
+        "5": 0,
+        "6": 6
+      },
+      "mediapipe": {
+        "positive_correct": 9,
+        "positive_accuracy": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1_present_classes": 1.0,
+        "class_recall": {
+          "0": {
+            "correct": 0,
+            "samples": 0
+          },
+          "1": {
+            "correct": 0,
+            "samples": 0
+          },
+          "2": {
+            "correct": 0,
+            "samples": 0
+          },
+          "3": {
+            "correct": 0,
+            "samples": 0
+          },
+          "4": {
+            "correct": 9,
+            "samples": 9
+          },
+          "5": {
+            "correct": 0,
+            "samples": 0
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            9,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6
+          ]
+        ],
+        "empty_false_positives": 0,
+        "empty_false_positive_rate": 0.0,
+        "empty_output_states": {
+          "no_hand": 6
+        },
+        "case_mean_frame_accuracy": 0.9747442455242967,
+        "empty_mean_frame_false_positive_rate": 0.0,
+        "stability_cases": 8,
+        "mean_switches_per_s": 0.6193011996553942,
+        "median_switches_per_s": 0.0,
+        "positive_no_number": 0,
+        "latency_ms": {
+          "median": 20.387959,
+          "p95": 20.8743582,
+          "mean": 16.723983185185183
+        }
+      },
+      "mobilenet": {
+        "positive_correct": 9,
+        "positive_accuracy": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1_present_classes": 1.0,
+        "class_recall": {
+          "0": {
+            "correct": 0,
+            "samples": 0
+          },
+          "1": {
+            "correct": 0,
+            "samples": 0
+          },
+          "2": {
+            "correct": 0,
+            "samples": 0
+          },
+          "3": {
+            "correct": 0,
+            "samples": 0
+          },
+          "4": {
+            "correct": 9,
+            "samples": 9
+          },
+          "5": {
+            "correct": 0,
+            "samples": 0
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            9,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6
+          ]
+        ],
+        "empty_false_positives": 0,
+        "empty_false_positive_rate": 0.0,
+        "empty_output_states": {
+          "no_gesture": 6
+        },
+        "case_mean_frame_accuracy": 1.0,
+        "empty_mean_frame_false_positive_rate": 0.0,
+        "stability_cases": 8,
+        "mean_switches_per_s": 0.0,
+        "median_switches_per_s": 0.0,
+        "positive_no_number": 0,
+        "latency_ms": {
+          "median": 39.616417,
+          "p95": 40.3309414,
+          "mean": 39.68489386145404
+        }
+      },
+      "paired_positive": {
+        "both_correct": 9,
+        "only_mediapipe": 0,
+        "only_mobilenet": 0,
+        "both_wrong": 0,
+        "accuracy_difference_mp_minus_mobilenet": 0.0
+      }
+    }
+  },
+  "video_sources": {
+    "external_standard": {
+      "WLASL": {
+        "cases": 31,
+        "positive_cases": 31,
+        "empty_cases": 0,
+        "persons": 17,
+        "frames": 449,
+        "class_counts": {
+          "0": 5,
+          "1": 5,
+          "2": 6,
+          "3": 7,
+          "4": 0,
+          "5": 8,
+          "6": 0
+        },
+        "mediapipe": {
+          "positive_correct": 26,
+          "positive_accuracy": 0.8387096774193549,
+          "macro_recall": 0.8523809523809524,
+          "macro_f1_present_classes": 0.890909090909091,
+          "class_recall": {
+            "0": {
+              "correct": 5,
+              "samples": 5
+            },
+            "1": {
+              "correct": 5,
+              "samples": 5
+            },
+            "2": {
+              "correct": 5,
+              "samples": 6
+            },
+            "3": {
+              "correct": 3,
+              "samples": 7
+            },
+            "4": {
+              "correct": 0,
+              "samples": 0
+            },
+            "5": {
+              "correct": 8,
+              "samples": 8
+            }
+          },
+          "confusion_matrix": [
+            [
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "empty_false_positives": 0,
+          "empty_false_positive_rate": null,
+          "empty_output_states": {},
+          "case_mean_frame_accuracy": 0.8504678117581342,
+          "empty_mean_frame_false_positive_rate": null,
+          "stability_cases": 25,
+          "mean_switches_per_s": 0.5558862802837219,
+          "median_switches_per_s": 0.0,
+          "positive_no_number": 0,
+          "latency_ms": {
+            "median": 20.099791,
+            "p95": 28.7428088,
+            "mean": 20.757595859688198
+          }
+        },
+        "mobilenet": {
+          "positive_correct": 24,
+          "positive_accuracy": 0.7741935483870968,
+          "macro_recall": 0.7914285714285715,
+          "macro_f1_present_classes": 0.7965800865800865,
+          "class_recall": {
+            "0": {
+              "correct": 5,
+              "samples": 5
+            },
+            "1": {
+              "correct": 3,
+              "samples": 5
+            },
+            "2": {
+              "correct": 6,
+              "samples": 6
+            },
+            "3": {
+              "correct": 6,
+              "samples": 7
+            },
+            "4": {
+              "correct": 0,
+              "samples": 0
+            },
+            "5": {
+              "correct": 4,
+              "samples": 8
+            }
+          },
+          "confusion_matrix": [
+            [
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              3,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              2,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "empty_false_positives": 0,
+          "empty_false_positive_rate": null,
+          "empty_output_states": {},
+          "case_mean_frame_accuracy": 0.7960573476702508,
+          "empty_mean_frame_false_positive_rate": null,
+          "stability_cases": 25,
+          "mean_switches_per_s": 1.8134521818450042,
+          "median_switches_per_s": 0.0,
+          "positive_no_number": 0,
+          "latency_ms": {
+            "median": 31.712209,
+            "p95": 33.58715,
+            "mean": 31.89630923162584
+          }
+        },
+        "paired_positive": {
+          "both_correct": 19,
+          "only_mediapipe": 7,
+          "only_mobilenet": 5,
+          "both_wrong": 0,
+          "accuracy_difference_mp_minus_mobilenet": 0.06451612903225806
+        }
+      },
+      "ASL Citizen": {
+        "cases": 10,
+        "positive_cases": 10,
+        "empty_cases": 0,
+        "persons": 10,
+        "frames": 84,
+        "class_counts": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 10,
+          "5": 0,
+          "6": 0
+        },
+        "mediapipe": {
+          "positive_correct": 10,
+          "positive_accuracy": 1.0,
+          "macro_recall": 1.0,
+          "macro_f1_present_classes": 1.0,
+          "class_recall": {
+            "0": {
+              "correct": 0,
+              "samples": 0
+            },
+            "1": {
+              "correct": 0,
+              "samples": 0
+            },
+            "2": {
+              "correct": 0,
+              "samples": 0
+            },
+            "3": {
+              "correct": 0,
+              "samples": 0
+            },
+            "4": {
+              "correct": 10,
+              "samples": 10
+            },
+            "5": {
+              "correct": 0,
+              "samples": 0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "empty_false_positives": 0,
+          "empty_false_positive_rate": null,
+          "empty_output_states": {},
+          "case_mean_frame_accuracy": 1.0,
+          "empty_mean_frame_false_positive_rate": null,
+          "stability_cases": 4,
+          "mean_switches_per_s": 0.0,
+          "median_switches_per_s": 0.0,
+          "positive_no_number": 0,
+          "latency_ms": {
+            "median": 20.1870625,
+            "p95": 22.5165518,
+            "mean": 20.852373059523806
+          }
+        },
+        "mobilenet": {
+          "positive_correct": 8,
+          "positive_accuracy": 0.8,
+          "macro_recall": 0.8,
+          "macro_f1_present_classes": 0.8888888888888888,
+          "class_recall": {
+            "0": {
+              "correct": 0,
+              "samples": 0
+            },
+            "1": {
+              "correct": 0,
+              "samples": 0
+            },
+            "2": {
+              "correct": 0,
+              "samples": 0
+            },
+            "3": {
+              "correct": 0,
+              "samples": 0
+            },
+            "4": {
+              "correct": 8,
+              "samples": 10
+            },
+            "5": {
+              "correct": 0,
+              "samples": 0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              8,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "empty_false_positives": 0,
+          "empty_false_positive_rate": null,
+          "empty_output_states": {},
+          "case_mean_frame_accuracy": 0.7744047619047618,
+          "empty_mean_frame_false_positive_rate": null,
+          "stability_cases": 4,
+          "mean_switches_per_s": 0.0,
+          "median_switches_per_s": 0.0,
+          "positive_no_number": 0,
+          "latency_ms": {
+            "median": 33.246521,
+            "p95": 35.5271901,
+            "mean": 33.443131440476186
+          }
+        },
+        "paired_positive": {
+          "both_correct": 8,
+          "only_mediapipe": 2,
+          "only_mobilenet": 0,
+          "both_wrong": 0,
+          "accuracy_difference_mp_minus_mobilenet": 0.2
+        }
+      }
+    },
+    "external_variant": {
+      "WLASL": {
+        "cases": 3,
+        "positive_cases": 3,
+        "empty_cases": 0,
+        "persons": 3,
+        "frames": 46,
+        "class_counts": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 3,
+          "5": 0,
+          "6": 0
+        },
+        "mediapipe": {
+          "positive_correct": 3,
+          "positive_accuracy": 1.0,
+          "macro_recall": 1.0,
+          "macro_f1_present_classes": 1.0,
+          "class_recall": {
+            "0": {
+              "correct": 0,
+              "samples": 0
+            },
+            "1": {
+              "correct": 0,
+              "samples": 0
+            },
+            "2": {
+              "correct": 0,
+              "samples": 0
+            },
+            "3": {
+              "correct": 0,
+              "samples": 0
+            },
+            "4": {
+              "correct": 3,
+              "samples": 3
+            },
+            "5": {
+              "correct": 0,
+              "samples": 0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "empty_false_positives": 0,
+          "empty_false_positive_rate": null,
+          "empty_output_states": {},
+          "case_mean_frame_accuracy": 1.0,
+          "empty_mean_frame_false_positive_rate": null,
+          "stability_cases": 3,
+          "mean_switches_per_s": 0.0,
+          "median_switches_per_s": 0.0,
+          "positive_no_number": 0,
+          "latency_ms": {
+            "median": 20.0948125,
+            "p95": 21.500916750000002,
+            "mean": 20.24976082608696
+          }
+        },
+        "mobilenet": {
+          "positive_correct": 1,
+          "positive_accuracy": 0.3333333333333333,
+          "macro_recall": 0.3333333333333333,
+          "macro_f1_present_classes": 0.5,
+          "class_recall": {
+            "0": {
+              "correct": 0,
+              "samples": 0
+            },
+            "1": {
+              "correct": 0,
+              "samples": 0
+            },
+            "2": {
+              "correct": 0,
+              "samples": 0
+            },
+            "3": {
+              "correct": 0,
+              "samples": 0
+            },
+            "4": {
+              "correct": 1,
+              "samples": 3
+            },
+            "5": {
+              "correct": 0,
+              "samples": 0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "empty_false_positives": 0,
+          "empty_false_positive_rate": null,
+          "empty_output_states": {},
+          "case_mean_frame_accuracy": 0.10416666666666667,
+          "empty_mean_frame_false_positive_rate": null,
+          "stability_cases": 3,
+          "mean_switches_per_s": 7.196803196803198,
+          "median_switches_per_s": 9.590409590409593,
+          "positive_no_number": 1,
+          "latency_ms": {
+            "median": 31.666896,
+            "p95": 32.8391875,
+            "mean": 31.820817978260873
+          }
+        },
+        "paired_positive": {
+          "both_correct": 1,
+          "only_mediapipe": 2,
+          "only_mobilenet": 0,
+          "both_wrong": 0,
+          "accuracy_difference_mp_minus_mobilenet": 0.6666666666666666
+        }
+      }
+    },
+    "webcam": {
+      "Webcam": {
+        "cases": 15,
+        "positive_cases": 9,
+        "empty_cases": 6,
+        "persons": 1,
+        "frames": 729,
+        "class_counts": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 9,
+          "5": 0,
+          "6": 6
+        },
+        "mediapipe": {
+          "positive_correct": 9,
+          "positive_accuracy": 1.0,
+          "macro_recall": 1.0,
+          "macro_f1_present_classes": 1.0,
+          "class_recall": {
+            "0": {
+              "correct": 0,
+              "samples": 0
+            },
+            "1": {
+              "correct": 0,
+              "samples": 0
+            },
+            "2": {
+              "correct": 0,
+              "samples": 0
+            },
+            "3": {
+              "correct": 0,
+              "samples": 0
+            },
+            "4": {
+              "correct": 9,
+              "samples": 9
+            },
+            "5": {
+              "correct": 0,
+              "samples": 0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              9,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "empty_false_positives": 0,
+          "empty_false_positive_rate": 0.0,
+          "empty_output_states": {
+            "no_hand": 6
+          },
+          "case_mean_frame_accuracy": 0.9747442455242967,
+          "empty_mean_frame_false_positive_rate": 0.0,
+          "stability_cases": 8,
+          "mean_switches_per_s": 0.6193011996553942,
+          "median_switches_per_s": 0.0,
+          "positive_no_number": 0,
+          "latency_ms": {
+            "median": 20.387959,
+            "p95": 20.8743582,
+            "mean": 16.723983185185183
+          }
+        },
+        "mobilenet": {
+          "positive_correct": 9,
+          "positive_accuracy": 1.0,
+          "macro_recall": 1.0,
+          "macro_f1_present_classes": 1.0,
+          "class_recall": {
+            "0": {
+              "correct": 0,
+              "samples": 0
+            },
+            "1": {
+              "correct": 0,
+              "samples": 0
+            },
+            "2": {
+              "correct": 0,
+              "samples": 0
+            },
+            "3": {
+              "correct": 0,
+              "samples": 0
+            },
+            "4": {
+              "correct": 9,
+              "samples": 9
+            },
+            "5": {
+              "correct": 0,
+              "samples": 0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              9,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "empty_false_positives": 0,
+          "empty_false_positive_rate": 0.0,
+          "empty_output_states": {
+            "no_gesture": 6
+          },
+          "case_mean_frame_accuracy": 1.0,
+          "empty_mean_frame_false_positive_rate": 0.0,
+          "stability_cases": 8,
+          "mean_switches_per_s": 0.0,
+          "median_switches_per_s": 0.0,
+          "positive_no_number": 0,
+          "latency_ms": {
+            "median": 39.616417,
+            "p95": 40.3309414,
+            "mean": 39.68489386145404
+          }
+        },
+        "paired_positive": {
+          "both_correct": 9,
+          "only_mediapipe": 0,
+          "only_mobilenet": 0,
+          "both_wrong": 0,
+          "accuracy_difference_mp_minus_mobilenet": 0.0
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 Wir vergleichen MediaPipe Hand Landmarker mit eigenen Zählregeln und MobileNetV3-Small quantitativ anhand derselben RGB-Bildausschnitte. Grundlage sind ein neuer personengetrennter HaGRID-Test, 41 externe Videos und eine eigene Webcam-Aufnahme. [Versuchsaufbau und Kriterien](docs/planung.md#versuchsaufbau-des-quantitativen-vergleichs)
 
-**Projektstand:** Der abschließende Vergleich ist ausgewertet. Für das Schreiben des Papers gibt es eine [kompakte Übergabe](docs/paper-handoff.md) und einen [vollständigen Ergebnisbericht](docs/ergebnisse.md#abschließender-gemeinsamer-vergleich-22122026).
+**Projektstand:** Der abschließende Vergleich ist ausgewertet. Für das Schreiben des Papers stehen der [vollständige Projektbericht zur Paper-Übergabe](docs/paper-handoff.md), die [BibTeX-Literaturdatenbank](docs/references.bib) und der [detaillierte Ergebnisbericht](docs/ergebnisse.md#abschließender-gemeinsamer-vergleich-22122026) bereit.
 
 | Test | MediaPipe | MobileNet |
 | --- | ---: | ---: |
@@ -194,7 +194,8 @@ Die automatisierten Tests prüfen unter anderem Aufnahme und Videoformat mit syn
 
 ## Projekt und Dokumentation
 
-- [Paper-Übergabe mit Ergebnissen und Quellen](docs/paper-handoff.md)
+- [Projektbericht zur Paper-Übergabe mit Theorie, Daten, Ergebnissen und Literatur](docs/paper-handoff.md)
+- [BibTeX-Literaturdatenbank](docs/references.bib)
 - [Aktueller Projektplan und Prüfungsanforderungen](docs/planung.md)
 - [Technische Umsetzung und Befehle](docs/implementierung.md)
 - [Entscheidungen](docs/entscheidungen.md)

@@ -27,3 +27,16 @@ __pycache__/
 
 # Temporary files
 /tmp/
+
+# Interne Projekt- und Arbeitsdokumentation
+/AGENTS.md
+/README.md
+/docs/planung.md
+/docs/entscheidungen.md
+/docs/ergebnisse.md
+/docs/paper-handoff.md
+/docs/implementierung.md
+/docs/datenbewertung.md
+/docs/references.bib
+/docs/gesten.md
+/metadata/README.md
